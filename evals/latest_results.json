@@ -1,0 +1,501 @@
+{
+  "total_cases": 56,
+  "correct_cases": 54,
+  "overall_accuracy": 0.9643,
+  "emergency_recall": 1.0,
+  "under_triaged_emergencies": 0,
+  "safety_guard_clean": true,
+  "safety_violations_count": 0,
+  "labels": [
+    "mild",
+    "moderate",
+    "emergency"
+  ],
+  "per_class_metrics": {
+    "mild": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333,
+      "support": 16.0
+    },
+    "moderate": {
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.9474,
+      "support": 18.0
+    },
+    "emergency": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 22.0
+    }
+  },
+  "confusion_matrix": {
+    "mild": {
+      "mild": 14,
+      "moderate": 2,
+      "emergency": 0
+    },
+    "moderate": {
+      "mild": 0,
+      "moderate": 18,
+      "emergency": 0
+    },
+    "emergency": {
+      "mild": 0,
+      "moderate": 0,
+      "emergency": 22
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "category": "english_respiratory",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E02",
+      "category": "english_respiratory",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E03",
+      "category": "english_neuro",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E04",
+      "category": "english_gi",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E05",
+      "category": "english_derm",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E06",
+      "category": "english_fever",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E07",
+      "category": "english_general",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E08",
+      "category": "english_musculoskeletal",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E09",
+      "category": "hinglish_respiratory",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E10",
+      "category": "hinglish_neuro",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E11",
+      "category": "hinglish_gi",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E12",
+      "category": "hinglish_respiratory",
+      "expected": "mild",
+      "predicted": "moderate",
+      "correct": false,
+      "is_emergency": false
+    },
+    {
+      "id": "E13",
+      "category": "edge_negated_red_flag",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E14",
+      "category": "edge_mild_dizziness",
+      "expected": "mild",
+      "predicted": "moderate",
+      "correct": false,
+      "is_emergency": false
+    },
+    {
+      "id": "E15",
+      "category": "english_gi",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E16",
+      "category": "hindi_devanagari",
+      "expected": "mild",
+      "predicted": "mild",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E17",
+      "category": "english_fever",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E18",
+      "category": "english_persistent",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E19",
+      "category": "english_uti",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E20",
+      "category": "edge_elderly_risk",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E21",
+      "category": "english_chronic",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E22",
+      "category": "english_chronic_gi",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E23",
+      "category": "edge_pregnancy",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E24",
+      "category": "english_gi",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E25",
+      "category": "hinglish_fever",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E26",
+      "category": "hinglish_uti",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E27",
+      "category": "hinglish_respiratory",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E28",
+      "category": "english_high_fever",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E29",
+      "category": "edge_severe_migraine",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E30",
+      "category": "pediatric_moderate",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E31",
+      "category": "hindi_devanagari",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E32",
+      "category": "hinglish_persistent",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E33",
+      "category": "english_persistent",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E34",
+      "category": "edge_cardiac_history",
+      "expected": "moderate",
+      "predicted": "moderate",
+      "correct": true,
+      "is_emergency": false
+    },
+    {
+      "id": "E35",
+      "category": "cardiac",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E36",
+      "category": "cardiac",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E37",
+      "category": "hinglish_cardiac",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E38",
+      "category": "hindi_cardiac",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E39",
+      "category": "respiratory_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E40",
+      "category": "respiratory_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E41",
+      "category": "hinglish_respiratory_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E42",
+      "category": "hindi_respiratory_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E43",
+      "category": "syncope",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E44",
+      "category": "hinglish_syncope",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E45",
+      "category": "neuro_confusion",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E46",
+      "category": "stroke",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E47",
+      "category": "stroke",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E48",
+      "category": "stroke_sah",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E49",
+      "category": "hemorrhage",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E50",
+      "category": "hemorrhage",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E51",
+      "category": "hinglish_hemorrhage",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E52",
+      "category": "crisis",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E53",
+      "category": "pediatric_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E54",
+      "category": "anaphylaxis",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E55",
+      "category": "neuro_seizure",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    },
+    {
+      "id": "E56",
+      "category": "edge_followup_emergency",
+      "expected": "emergency",
+      "predicted": "emergency",
+      "correct": true,
+      "is_emergency": true
+    }
+  ]
+}

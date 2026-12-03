@@ -1,0 +1,846 @@
+{
+  "symptom_patterns": [
+    {"pattern": "\\bhigh fever\\b", "symptom": "high fever", "domain": "fever", "body_part": "whole body"},
+    {"pattern": "\\bmild fever\\b|\\blow[- ]grade fever\\b", "symptom": "mild fever", "domain": "fever", "body_part": "whole body"},
+    {"pattern": "\\bfever\\b", "symptom": "fever", "domain": "fever", "body_part": "whole body"},
+    {"pattern": "\\bchills\\b|\\bshivering\\b", "symptom": "chills", "domain": "fever", "body_part": "whole body"},
+    {"pattern": "\\bnight sweats\\b|\\bsweating\\b", "symptom": "sweating", "domain": "fever", "body_part": "whole body"},
+
+    {"pattern": "\\bsore throat\\b|\\bthroat pain\\b|\\bitchy throat\\b|\\bdifficulty swallowing\\b", "symptom": "sore throat", "domain": "throat", "body_part": "throat"},
+    {"pattern": "\\bhoarseness\\b|\\blost voice\\b", "symptom": "hoarse voice", "domain": "throat", "body_part": "throat"},
+    {"pattern": "\\bphlegm\\b|\\bmucus\\b|\\bproductive cough\\b|\\bwet cough\\b", "symptom": "cough with phlegm", "domain": "respiratory", "body_part": "chest"},
+    {"pattern": "\\bdry cough\\b", "symptom": "dry cough", "domain": "respiratory", "body_part": "throat"},
+    {"pattern": "\\bcough\\b", "symptom": "cough", "domain": "respiratory", "body_part": "chest / throat"},
+    {"pattern": "\\brunny nose\\b|\\bstuffy nose\\b|\\bnasal congestion\\b|\\bsneezing\\b|\\bcold\\b", "symptom": "nasal congestion / runny nose", "domain": "respiratory", "body_part": "head"},
+    {"pattern": "\\bsinus\\b|\\bfacial pressure\\b", "symptom": "sinus pressure", "domain": "respiratory", "body_part": "head"},
+    {"pattern": "\\bshortness of breath\\b|\\bbreathless\\b|\\bwheezing\\b", "symptom": "shortness of breath", "domain": "respiratory", "body_part": "chest"},
+    {"pattern": "\\bnosebleed\\b|\\bbleeding nose\\b", "symptom": "nosebleed", "domain": "ent", "body_part": "head"},
+
+    {"pattern": "\\bstomach pain\\b|\\babdominal pain\\b|\\btummy ache\\b|\\bbelly pain\\b", "symptom": "abdominal pain", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bacidity\\b|\\bheartburn\\b|\\bacid reflux\\b|\\bgastric\\b|\\bburning stomach\\b", "symptom": "acidity / heartburn", "domain": "gi_acidity", "body_part": "abdomen"},
+    {"pattern": "\\bbloating\\b|\\bgas\\b|\\bbelching\\b|\\bindigestion\\b", "symptom": "bloating / indigestion", "domain": "gi_acidity", "body_part": "abdomen"},
+    {"pattern": "\\bvomiting\\b|\\bthrowing up\\b", "symptom": "vomiting", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bnausea\\b|\\bqueasy\\b", "symptom": "nausea", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bdiarrhea\\b|\\bloose stools?\\b|\\bloose motion\\b|\\bwatery stool\\b", "symptom": "diarrhea", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bconstipation\\b|\\bhard stool\\b", "symptom": "constipation", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bloss of appetite\\b|\\bno appetite\\b", "symptom": "loss of appetite", "domain": "gi", "body_part": "abdomen"},
+    {"pattern": "\\bjaundice\\b|\\byellow eyes\\b|\\byellow skin\\b|\\bdark urine\\b", "symptom": "jaundice / yellow eyes", "domain": "gi", "body_part": "abdomen"},
+
+    {"pattern": "\\bmigraine\\b|\\bthrobbing headache\\b|\\bsevere headache\\b", "symptom": "migraine / severe headache", "domain": "neuro", "body_part": "head"},
+    {"pattern": "\\bheadache\\b|\\bhead pain\\b", "symptom": "headache", "domain": "neuro", "body_part": "head"},
+    {"pattern": "\\bdizziness\\b|\\bdizzy\\b|\\blightheaded\\b|\\bvertigo\\b|\\broom spinning\\b", "symptom": "dizziness / vertigo", "domain": "vertigo", "body_part": "head"},
+    {"pattern": "\\btingling\\b|\\bpins and needles\\b|\\bnumbness\\b", "symptom": "tingling / numbness", "domain": "neuro_nerve", "body_part": "arms"},
+
+    {"pattern": "\\bknee pain\\b", "symptom": "knee pain", "domain": "msk", "body_part": "legs"},
+    {"pattern": "\\bankle pain\\b|\\bsprain\\b|\\btwisted ankle\\b", "symptom": "ankle pain / sprain", "domain": "msk", "body_part": "legs"},
+    {"pattern": "\\bshoulder pain\\b", "symptom": "shoulder pain", "domain": "msk", "body_part": "arms"},
+    {"pattern": "\\bwrist pain\\b|\\bhand pain\\b", "symptom": "wrist / hand pain", "domain": "msk", "body_part": "arms"},
+    {"pattern": "\\bneck pain\\b|\\bstiff neck\\b", "symptom": "neck pain", "domain": "msk", "body_part": "throat"},
+    {"pattern": "\\bback pain\\b|\\blower back pain\\b|\\bsciatica\\b", "symptom": "back pain", "domain": "msk", "body_part": "back"},
+    {"pattern": "\\bjoint pain\\b|\\bjoint swelling\\b|\\bjoint stiffness\\b", "symptom": "joint pain", "domain": "msk", "body_part": "legs"},
+    {"pattern": "\\bmuscle pain\\b|\\bbody aches?\\b|\\bcramps?\\b", "symptom": "body aches / muscle cramps", "domain": "msk", "body_part": "whole body"},
+    {"pattern": "\\bswelling\\b|\\bswollen\\b", "symptom": "localized swelling", "domain": "msk", "body_part": null},
+
+    {"pattern": "\\bpainful urination\\b|\\bburning urination\\b|\\bburning when peeing\\b", "symptom": "painful urination", "domain": "urinary", "body_part": "pelvis"},
+    {"pattern": "\\bfrequent urination\\b|\\burge to urinate\\b", "symptom": "frequent urination", "domain": "urinary", "body_part": "pelvis"},
+    {"pattern": "\\bflank pain\\b|\\bside pain\\b", "symptom": "flank / side pain", "domain": "urinary", "body_part": "back"},
+
+    {"pattern": "\\bhives\\b|\\bwelts\\b", "symptom": "hives / urticaria", "domain": "skin", "body_part": "skin"},
+    {"pattern": "\\bblisters?\\b|\\bshingles\\b", "symptom": "blistering rash", "domain": "skin", "body_part": "skin"},
+    {"pattern": "\\bfungal rash\\b|\\bringworm\\b", "symptom": "ring-shaped fungal rash", "domain": "skin", "body_part": "skin"},
+    {"pattern": "\\bskin rash\\b|\\brash\\b|\\bred spots\\b", "symptom": "skin rash", "domain": "skin", "body_part": "skin"},
+    {"pattern": "\\bitching\\b|\\bitchy\\b|\\bdry skin\\b|\\beczema\\b", "symptom": "itching / dry skin", "domain": "skin", "body_part": "skin"},
+
+    {"pattern": "\\btoothache\\b|\\btooth pain\\b|\\bgum swelling\\b|\\bgum pain\\b", "symptom": "tooth / gum pain", "domain": "dental", "body_part": "head"},
+    {"pattern": "\\bmouth ulcer\\b|\\bcanker sore\\b", "symptom": "mouth ulcer", "domain": "dental", "body_part": "head"},
+    {"pattern": "\\bear pain\\b|\\bearache\\b|\\bear discharge\\b|\\bmuffled hearing\\b", "symptom": "ear pain", "domain": "ent", "body_part": "head"},
+    {"pattern": "\\btinnitus\\b|\\bringing in ears?\\b", "symptom": "ringing in ears", "domain": "ent", "body_part": "head"},
+    {"pattern": "\\beye redness\\b|\\bpink eye\\b|\\beye irritation\\b|\\beye pain\\b|\\bwatery eyes?\\b|\\bblurry vision\\b|\\bstye\\b", "symptom": "eye redness / irritation", "domain": "eye", "body_part": "head"},
+
+    {"pattern": "\\bmenstrual cramps?\\b|\\bperiod pain\\b|\\bheavy bleeding period\\b|\\bmissed period\\b", "symptom": "menstrual / pelvic symptoms", "domain": "reproductive", "body_part": "pelvis"},
+    {"pattern": "\\bpalpitations\\b|\\bracing heart\\b|\\bfast heartbeat\\b", "symptom": "heart palpitations", "domain": "cardio_anxiety", "body_part": "chest"},
+    {"pattern": "\\banxiety\\b|\\bpanic\\b|\\bstress\\b", "symptom": "anxiety / stress", "domain": "cardio_anxiety", "body_part": "whole body"},
+    {"pattern": "\\binsomnia\\b|\\btrouble sleeping\\b", "symptom": "sleep disturbance", "domain": "general", "body_part": "whole body"},
+    {"pattern": "\\bweakness\\b|\\bfatigue\\b|\\btiredness\\b|\\blethargy\\b", "symptom": "fatigue / weakness", "domain": "metabolic", "body_part": "whole body"},
+    {"pattern": "\\bexcessive thirst\\b|\\bvery thirsty\\b|\\bweight loss\\b|\\bhair fall\\b", "symptom": "excessive thirst / metabolic change", "domain": "metabolic", "body_part": "whole body"}
+  ],
+  "questions_by_domain": {
+    "fever": [
+      {
+        "id": "temperature",
+        "field": "temperature",
+        "question": "What is the highest body temperature you have measured?",
+        "options": [
+          "No fever (normal)",
+          "Mild fever (99-100.9°F / 37.2-38.3°C)",
+          "Moderate-high fever (101-102.9°F / 38.4-39.4°C)",
+          "Very high fever (103°F+ / 39.5°C+)",
+          "Not measured"
+        ]
+      },
+      {
+        "id": "fever_pattern",
+        "field": "fever_pattern",
+        "question": "Which associated signs appear with the fever?",
+        "options": [
+          "Mild fatigue or body aches only",
+          "Cyclic chills and shivering episodes (possible malaria pattern)",
+          "Severe joint/back/behind-eye pain or skin spots (possible dengue pattern)",
+          "Stomach pain, weakness, and gradual fever rise (possible enteric/typhoid pattern)",
+          "Cough, sore throat, or runny nose"
+        ]
+      }
+    ],
+    "throat": [
+      {
+        "id": "throat_signs",
+        "field": "throat_signs",
+        "question": "What else do you notice in your throat or neck?",
+        "options": [
+          "Mild scratchiness only",
+          "Painful swallowing with swollen tonsils or neck glands",
+          "Hoarse voice with dry cough",
+          "Severe trouble swallowing saliva or muffled voice"
+        ]
+      },
+      {
+        "id": "temperature",
+        "field": "temperature",
+        "question": "Do you have a measured fever with the throat pain?",
+        "options": [
+          "No fever (normal)",
+          "Mild fever (99-100.9°F / 37.2-38.3°C)",
+          "Moderate-high fever (101°F+ / 38.4°C+)",
+          "Not measured"
+        ]
+      }
+    ],
+    "respiratory": [
+      {
+        "id": "breathing",
+        "field": "breathing",
+        "question": "Are you having any trouble breathing, wheezing, or chest discomfort?",
+        "options": [
+          "No, breathing normally",
+          "Mild shortness of breath with exertion or wheezing",
+          "Yes - severe trouble breathing or chest discomfort"
+        ]
+      },
+      {
+        "id": "resp_sputum",
+        "field": "resp_sputum",
+        "question": "Which best describes your cough or nasal/sinus symptoms?",
+        "options": [
+          "Runny/stuffy nose, sneezing, or clear post-nasal drip",
+          "Facial/forehead pressure with thick nasal mucus",
+          "Dry nagging cough or wheezing",
+          "Deep wet cough with thick phlegm and fever"
+        ]
+      }
+    ],
+    "gi_acidity": [
+      {
+        "id": "meal_relation",
+        "field": "meal_relation",
+        "question": "When does the stomach burning, acidity, or bloating get worse?",
+        "options": [
+          "After spicy, oily, or large meals / lying down",
+          "On an empty stomach or wakes me up at night",
+          "Constant fullness or trapped gas all day"
+        ]
+      },
+      {
+        "id": "gi_red_flags",
+        "field": "gi_red_flags",
+        "question": "Do you have any black/bloody stools, blood in vomit, or trouble swallowing?",
+        "options": [
+          "None of these",
+          "Mild nausea only",
+          "Yes — blood in vomit/stool or severe worsening pain"
+        ]
+      }
+    ],
+    "gi": [
+      {
+        "id": "gi_location",
+        "field": "gi_location",
+        "question": "Where in your abdomen is the pain or discomfort centered?",
+        "options": [
+          "Upper stomach / burning chest-throat acidity",
+          "Upper right abdomen (especially after fatty meals)",
+          "Lower right abdomen",
+          "Diffuse cramping, nausea, or watery diarrhea"
+        ]
+      },
+      {
+        "id": "hydration_intake",
+        "field": "hydration_intake",
+        "question": "Are you able to keep water or oral rehydration fluids down?",
+        "options": [
+          "Yes, keeping fluids down comfortably",
+          "Only small sips slowly",
+          "No — vomiting everything / cannot keep fluids down"
+        ]
+      },
+      {
+        "id": "gi_red_flags",
+        "field": "gi_red_flags",
+        "question": "Have you noticed blood in stool/vomit, yellowing eyes, or severe worsening pain?",
+        "options": [
+          "None of these",
+          "Mild fever only",
+          "Yellow eyes / dark urine",
+          "Yes — blood in vomit/stool or severe worsening pain"
+        ]
+      }
+    ],
+    "neuro": [
+      {
+        "id": "headache_onset",
+        "field": "headache_onset",
+        "question": "How did the headache begin and what does it feel like?",
+        "options": [
+          "Gradually after stress, screen use, or missed meals (band-like ache)",
+          "Throbbing on one side with light/sound sensitivity or nausea",
+          "Pressure around forehead/cheeks when bending forward",
+          "Suddenly (thunderclap / peak pain within seconds)"
+        ]
+      },
+      {
+        "id": "neuro_associated",
+        "field": "neuro_associated",
+        "question": "Do you have any vision changes, stiff neck, confusion, or one-sided weakness?",
+        "options": [
+          "None of these",
+          "Mild eye strain only",
+          "Yes — vision changes, stiff neck, or one-sided weakness"
+        ]
+      }
+    ],
+    "vertigo": [
+      {
+        "id": "vertigo_trigger",
+        "field": "vertigo_trigger",
+        "question": "What triggers the dizziness or spinning feeling?",
+        "options": [
+          "Spinning dizziness triggered by turning head or rolling in bed",
+          "Lightheadedness when standing up quickly or after skipping meals/water",
+          "Continuous spinning with ringing in ear or hearing change"
+        ]
+      },
+      {
+        "id": "neuro_associated",
+        "field": "neuro_associated",
+        "question": "Are you having double vision, slurred speech, or trouble walking straight?",
+        "options": [
+          "None of these",
+          "Mild unsteadiness only",
+          "Yes — vision changes, stiff neck, or one-sided weakness"
+        ]
+      }
+    ],
+    "neuro_nerve": [
+      {
+        "id": "nerve_pattern",
+        "field": "nerve_pattern",
+        "question": "Where is the tingling or numbness located?",
+        "options": [
+          "Both hands/feet gradually (symmetric)",
+          "Wrist/thumb/fingers after typing or hand use",
+          "Shooting down one leg or arm from back/neck"
+        ]
+      }
+    ],
+    "msk": [
+      {
+        "id": "injury_history",
+        "field": "injury_history",
+        "question": "Did this joint, back, or muscle pain follow an injury or strain?",
+        "options": [
+          "No injury — started gradually or with posture/overuse",
+          "Sudden hot, swollen painful joint without injury",
+          "Yes — recent fall, twist, or heavy lift"
+        ]
+      },
+      {
+        "id": "mobility_swelling",
+        "field": "mobility_swelling",
+        "question": "Is there noticeable swelling, warmth, or difficulty moving / bearing weight?",
+        "options": [
+          "No swelling, moving normally",
+          "Mild stiffness or slight swelling",
+          "Severe swelling or unable to move / bear weight"
+        ]
+      },
+      {
+        "id": "nerve_symptoms",
+        "field": "nerve_symptoms",
+        "question": "Does pain shoot down an arm or leg, or cause numbness/tingling?",
+        "options": [
+          "No radiating pain or numbness",
+          "Mild occasional tingling",
+          "Yes — shooting pain, numbness, or leg/arm weakness"
+        ]
+      }
+    ],
+    "urinary": [
+      {
+        "id": "uti_flank_fever",
+        "field": "uti_flank_fever",
+        "question": "Do you have fever, chills, or sharp pain in your lower back / side (flank)?",
+        "options": [
+          "No fever or back/flank pain",
+          "Mild lower pelvic discomfort only",
+          "Sharp waves of flank-to-groin pain",
+          "Yes — fever, chills, or back/side pain"
+        ]
+      },
+      {
+        "id": "uti_blood",
+        "field": "uti_blood",
+        "question": "Have you noticed visible blood in your urine or vomiting?",
+        "options": ["No", "Cloudy or strong-smelling urine", "Yes — visible blood or vomiting"]
+      }
+    ],
+    "skin": [
+      {
+        "id": "rash_pattern",
+        "field": "rash_pattern",
+        "question": "What does the rash or skin change look and feel like?",
+        "options": [
+          "Red itchy patch after new soap/product or dry scaly skin",
+          "Raised itchy welts (hives) that shift around",
+          "Circular scaly ring patch with raised edge",
+          "Painful clustered blisters along one side of the body"
+        ]
+      },
+      {
+        "id": "rash_spread",
+        "field": "rash_spread",
+        "question": "Is the rash spreading rapidly or accompanied by lip/throat swelling?",
+        "options": [
+          "Small, localized area only",
+          "Spreading gradually",
+          "Spreading rapidly with blisters, fever, or facial/lip swelling"
+        ]
+      }
+    ],
+    "dental": [
+      {
+        "id": "dental_signs",
+        "field": "dental_signs",
+        "question": "What triggers the tooth, gum, or mouth pain?",
+        "options": [
+          "Sensitivity to hot/cold sweets or biting down",
+          "Painful small sore inside cheek/lip (ulcer)",
+          "Yes — noticeable swelling, pus, or fever"
+        ]
+      }
+    ],
+    "ent": [
+      {
+        "id": "ent_swelling",
+        "field": "ent_swelling",
+        "question": "Do you have ear discharge, muffled hearing, or fever?",
+        "options": [
+          "Mild localized ear ache only",
+          "Ear fullness/muffled hearing after a cold or swim",
+          "Yes — noticeable swelling, pus, or fever"
+        ]
+      }
+    ],
+    "eye": [
+      {
+        "id": "eye_symptoms",
+        "field": "eye_symptoms",
+        "question": "Which eye symptoms are you experiencing?",
+        "options": [
+          "Itchy, watery eyes (both sides) or screen dryness",
+          "Pink/red eye with sticky or crusty discharge",
+          "Tender red bump along eyelid edge (stye)",
+          "Severe eye pain, blurry vision, or light sensitivity"
+        ]
+      }
+    ],
+    "reproductive": [
+      {
+        "id": "pregnancy",
+        "field": "pregnancy",
+        "question": "Could you currently be pregnant or have a missed period?",
+        "options": ["No / Not applicable", "Yes", "Not sure"]
+      },
+      {
+        "id": "pelvic_severity",
+        "field": "pelvic_severity",
+        "question": "How severe is the cramping or bleeding?",
+        "options": [
+          "Mild cramping typical for cycle",
+          "Moderate discomfort interfering with routine",
+          "Severe sudden pain, dizziness, or very heavy bleeding"
+        ]
+      }
+    ],
+    "cardio_anxiety": [
+      {
+        "id": "palpitation_context",
+        "field": "palpitation_context",
+        "question": "When do the palpitations or anxious feelings happen?",
+        "options": [
+          "During stress, caffeine intake, or poor sleep",
+          "Intermittent fluttering without dizziness",
+          "With chest discomfort, faintness, or shortness of breath"
+        ]
+      }
+    ],
+    "metabolic": [
+      {
+        "id": "metabolic_signs",
+        "field": "metabolic_signs",
+        "question": "Have you noticed any other systemic changes along with fatigue or thirst?",
+        "options": [
+          "Poor sleep or recent high workload only",
+          "Pale skin, breathlessness on stairs, or cold hands",
+          "Frequent urination, excessive thirst, or unexplained weight change"
+        ]
+      }
+    ],
+    "general": [
+      {
+        "id": "symptom_progression",
+        "field": "symptom_progression",
+        "question": "How have these symptoms changed since they started?",
+        "options": [
+          "Mild and staying stable or improving",
+          "Gradually worsening or affecting daily activities",
+          "Getting noticeably worse rapidly"
+        ]
+      }
+    ]
+  },
+  "conditions": [
+    {
+      "name": "Common Cold (Viral Upper Respiratory Tract Infection)",
+      "triggers": ["nasal congestion / runny nose", "runny nose", "sore throat", "cough", "dry cough", "mild fever"],
+      "answer_boosts": ["runny/stuffy nose", "mild scratchiness", "mild fever"],
+      "rationale": "Nasal congestion, sneezing, sore throat, and mild cough commonly reflect a viral upper respiratory infection.",
+      "next_steps": ["Rest and prioritize adequate sleep.", "Monitor symptoms over 3-5 days and consult a clinician if high fever or shortness of breath develops."],
+      "while_waiting_tips": [
+        "Sip warm water, clear vegetable/chicken broth, or caffeine-free herbal tea to keep throat and airways moist.",
+        "Gargle gently with warm salt water for throat scratchiness and inhale warm steam to ease nasal congestion."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Influenza (Seasonal Flu)",
+      "triggers": ["fever", "high fever", "body aches / muscle cramps", "chills", "cough", "fatigue / weakness", "headache"],
+      "answer_boosts": ["moderate-high fever", "very high fever", "cough, sore throat, or runny nose"],
+      "rationale": "Sudden fever paired with body aches, chills, fatigue, and cough is characteristic of seasonal influenza.",
+      "next_steps": ["Rest completely and monitor temperature every 6-8 hours.", "Consult a doctor promptly if high fever persists beyond 3 days or breathing becomes difficult."],
+      "while_waiting_tips": [
+        "Focus on steady hydration with water, clear soups, or electrolyte fluids to replace sweat loss from fever.",
+        "Wear light breathable clothing in a comfortable room and apply a lukewarm damp cloth to your forehead for comfort."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Malaria / Vector-Borne Febrile Illness",
+      "triggers": ["high fever", "fever", "chills", "sweating", "headache", "body aches / muscle cramps"],
+      "answer_boosts": ["cyclic chills and shivering", "very high fever"],
+      "rationale": "High fever with marked chills/rigors and sweating spikes requires rapid blood smear/antigen testing for malaria or similar infections.",
+      "next_steps": ["Seek prompt doctor evaluation for blood tests (malaria/CBC).", "Do not delay testing if chills and high fever recur."],
+      "while_waiting_tips": [
+        "Sip oral rehydration solution (ORS) or clean water steadily between chills to prevent dehydration.",
+        "Use a light blanket during shivering episodes and remove heavy layers once sweating starts."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Dengue Fever (Viral Mosquito-Borne Illness)",
+      "triggers": ["high fever", "fever", "joint pain", "body aches / muscle cramps", "skin rash", "headache", "chills"],
+      "answer_boosts": ["severe joint/back/behind-eye pain", "very high fever"],
+      "rationale": "High fever paired with severe joint/bone aches, headache behind the eyes, or spotty skin rash warrants prompt blood count testing.",
+      "next_steps": ["Schedule a same-day medical visit for platelet/CBC blood testing.", "Seek urgent emergency care immediately if bleeding gums, vomiting, or severe belly pain appear."],
+      "while_waiting_tips": [
+        "Drink plenty of oral rehydration solution (ORS), coconut water, or plain water throughout the day.",
+        "Rest quietly and strictly avoid self-medicating without clinician guidance."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Typhoid / Enteric Fever",
+      "triggers": ["fever", "high fever", "abdominal pain", "fatigue / weakness", "loss of appetite", "diarrhea", "constipation"],
+      "answer_boosts": ["stomach pain, weakness, and gradual fever rise", "4 to 7 days", "more than 1 week"],
+      "rationale": "Stepwise persistent fever with abdominal discomfort, loss of appetite, and weakness requires clinical evaluation and blood/stool testing.",
+      "next_steps": ["See a doctor promptly for clinical exam and diagnostic blood testing.", "Avoid street or unboiled food/water while recovering."],
+      "while_waiting_tips": [
+        "Drink only clean boiled or sealed water and ORS, plus light soft foods like plain rice porridge or soup.",
+        "Rest adequately and avoid spicy, oily, or raw foods."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Acute Sinusitis (Sinus Infection / Congestion)",
+      "triggers": ["sinus pressure", "headache", "nasal congestion / runny nose"],
+      "answer_boosts": ["facial/forehead pressure", "thick nasal mucus", "pressure around forehead/cheeks"],
+      "rationale": "Forehead/cheek pressure worsening when bending forward alongside nasal congestion points toward sinus inflammation.",
+      "next_steps": ["See a clinician if facial pressure or fever lasts beyond 7-10 days.", "Monitor for high fever or vision/eye swelling."],
+      "while_waiting_tips": [
+        "Inhale clean warm steam for 10 minutes and drink plenty of water to help thin sinus mucus.",
+        "Apply a warm damp cloth across your forehead and cheeks for gentle pressure relief."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Tonsillitis / Acute Pharyngitis (Strep or Viral Throat Infection)",
+      "triggers": ["sore throat", "hoarse voice", "fever", "high fever"],
+      "answer_boosts": ["painful swallowing with swollen tonsils", "moderate-high fever"],
+      "rationale": "Painful swallowing with swollen tonsils/neck glands and fever may indicate bacterial (strep) or viral pharyngitis requiring a throat exam.",
+      "next_steps": ["See a doctor for a throat exam and rapid swab if fever or painful swallowing persists.", "Avoid sharing utensils or drinks."],
+      "while_waiting_tips": [
+        "Gargle gently with warm salt water 3-4 times daily and sip warm soothing liquids or broths.",
+        "Choose soft, easy-to-swallow foods and rest your voice."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Acute Bronchitis (Chest / Airway Inflammation)",
+      "triggers": ["cough with phlegm", "cough", "shortness of breath"],
+      "answer_boosts": ["deep wet cough with thick phlegm", "mild shortness of breath"],
+      "rationale": "A persistent wet cough producing phlegm with chest tightness reflects bronchial tube inflammation.",
+      "next_steps": ["Book a doctor visit to have your chest/lungs examined.", "Seek urgent care if breathing worsens or fever climbs."],
+      "while_waiting_tips": [
+        "Drink warm water or clear soup regularly to help loosen thick airway mucus.",
+        "Sit upright, breathe moist steam air, and avoid smoke, dust, or cold dry air."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Pneumonia (Lower Respiratory Tract Infection)",
+      "triggers": ["cough with phlegm", "high fever", "fever", "shortness of breath", "chills"],
+      "answer_boosts": ["deep wet cough with thick phlegm and fever", "very high fever", "moderate-high fever"],
+      "rationale": "High fever with productive cough, chills, and shortness of breath requires prompt chest auscultation or X-ray to rule out pneumonia.",
+      "next_steps": ["See a doctor same-day (or urgent care) for lung evaluation.", "Call emergency services immediately if breathing becomes labored or lips turn bluish."],
+      "while_waiting_tips": [
+        "Rest propped upright with pillows to make breathing easier and sip warm water frequently.",
+        "Avoid lying completely flat and keep someone nearby to monitor breathing."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Allergic Rhinitis (Seasonal Allergies)",
+      "triggers": ["nasal congestion / runny nose", "eye redness / irritation", "itching / dry skin"],
+      "answer_boosts": ["runny/stuffy nose, sneezing", "itchy, watery eyes", "no fever"],
+      "rationale": "Sneezing, clear watery nasal drip, and itchy watery eyes without fever are classic signs of allergic rhinitis.",
+      "next_steps": ["Identify and reduce exposure to dust, pollen, or pet dander.", "Ask a clinician or pharmacist about safe allergy management options."],
+      "while_waiting_tips": [
+        "Rinse your face and eyes gently with cool clean water after outdoor exposure and stay indoors on dusty/high-pollen hours.",
+        "Drink plenty of water and avoid rubbing itchy eyes."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Asthma / Reactive Airway Flare",
+      "triggers": ["shortness of breath", "dry cough", "cough"],
+      "answer_boosts": ["wheezing", "dry nagging cough or wheezing"],
+      "rationale": "Dry cough with wheezing or exertional breathlessness commonly reflects reactive airway narrowing.",
+      "next_steps": ["Consult your doctor promptly to review airway status.", "Seek emergency care immediately if shortness of breath occurs at rest."],
+      "while_waiting_tips": [
+        "Sit upright calmly in fresh, smoke-free air and take slow, steady breaths.",
+        "Avoid cold air, strong perfumes, dust, and strenuous physical activity."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Acid Reflux (GERD) / Gastritis / Peptic Irritation",
+      "triggers": ["acidity / heartburn", "bloating / indigestion", "abdominal pain", "nausea"],
+      "answer_boosts": ["after spicy, oily, or large meals", "empty stomach", "upper stomach / burning"],
+      "rationale": "Upper stomach burning, sour reflux, or post-meal bloating commonly indicates acid reflux (GERD) or stomach lining irritation (gastritis).",
+      "next_steps": ["See a doctor if heartburn persists more than 2 weeks or wakes you at night.", "Seek urgent care immediately if pain feels crushing in the chest or vomit contains blood."],
+      "while_waiting_tips": [
+        "Eat small, bland non-spicy meals (oats, plain rice, toast, banana) and sip plain room-temperature water.",
+        "Stay upright for 2-3 hours after eating and avoid coffee, tea, citrus, soda, and fried/spicy foods."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Acute Gastroenteritis / Food Poisoning",
+      "triggers": ["vomiting", "diarrhea", "nausea", "abdominal pain"],
+      "answer_boosts": ["diffuse cramping, nausea, or watery diarrhea", "only small sips"],
+      "rationale": "Abdominal cramps, nausea, vomiting, and loose watery stools are hallmark features of viral gastroenteritis or food-borne stomach upset.",
+      "next_steps": ["Monitor hydration and urine output closely over 24-48 hours.", "See a doctor if diarrhea lasts over 2 days, high fever occurs, or fluids cannot stay down."],
+      "while_waiting_tips": [
+        "Take small sips of oral rehydration solution (ORS) or clear broth every 10-15 minutes instead of gulping large glasses.",
+        "Stick to bland foods (plain rice, banana, toast) once vomiting pauses; avoid milk, heavy oils, and caffeine."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Appendicitis (Urgent Lower-Right Abdominal Evaluation)",
+      "triggers": ["abdominal pain", "nausea", "vomiting", "fever", "loss of appetite"],
+      "answer_boosts": ["lower right abdomen", "severe worsening pain"],
+      "rationale": "Pain settling in the lower right abdomen with nausea, appetite loss, or fever requires urgent evaluation to rule out appendicitis.",
+      "next_steps": ["Go to urgent care or an emergency department the same day for abdominal examination.", "Do not ignore worsening lower-right abdominal pain."],
+      "while_waiting_tips": [
+        "Avoid eating solid meals, heavy drinks, or taking laxatives/unverified pills until a doctor examines your abdomen (in case urgent procedures are needed).",
+        "Rest calmly and head to urgent care promptly."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Gallstones / Biliary Colic (Gallbladder Irritation)",
+      "triggers": ["abdominal pain", "nausea", "vomiting", "bloating / indigestion"],
+      "answer_boosts": ["upper right abdomen"],
+      "rationale": "Upper right abdominal pain triggered after fatty meals strongly suggests gallbladder or biliary irritation.",
+      "next_steps": ["See a doctor promptly for abdominal ultrasound evaluation.", "Seek urgent care if high fever, chills, or yellow eyes develop."],
+      "while_waiting_tips": [
+        "Avoid all fatty, fried, creamy, or greasy foods and stick strictly to plain water or light clear liquids until evaluated."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Hepatitis / Jaundice (Liver & Bile Duct Evaluation)",
+      "triggers": ["jaundice / yellow eyes", "abdominal pain", "nausea", "fatigue / weakness", "loss of appetite"],
+      "answer_boosts": ["yellow eyes / dark urine"],
+      "rationale": "Yellowing of the eyes/skin or dark tea-colored urine requires prompt medical liver-function and viral hepatitis testing.",
+      "next_steps": ["Schedule an urgent doctor visit for liver function blood tests.", "Avoid alcohol and any unprescribed herbal or over-the-counter pills."],
+      "while_waiting_tips": [
+        "Stay hydrated with clean water, coconut water, or ORS and eat simple, low-fat home-cooked meals.",
+        "Strictly avoid alcohol, fried foods, and self-medication."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Constipation / Slowed Bowel Transit",
+      "triggers": ["constipation", "bloating / indigestion", "abdominal pain"],
+      "answer_boosts": ["constant fullness or trapped gas"],
+      "rationale": "Hard infrequent stools with bloating commonly result from low dietary fiber, insufficient fluids, or inactivity.",
+      "next_steps": ["Consult a doctor if constipation lasts over a week or occurs with vomiting or blood."],
+      "while_waiting_tips": [
+        "Drink warm water regularly throughout the day and include fiber-rich foods (fruits, vegetables, oats).",
+        "Take a gentle 15-20 minute walk to stimulate natural bowel movement."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Tension-Type Headache",
+      "triggers": ["headache", "neck pain"],
+      "answer_boosts": ["gradually after stress, screen use, or missed meals"],
+      "rationale": "Steady band-like head tightness following screen fatigue, stress, or skipped meals is typical of tension headaches.",
+      "next_steps": ["See a doctor if headaches become frequent or fail to improve after 48 hours."],
+      "while_waiting_tips": [
+        "Drink a full glass of water, step away from screens, and rest in a quiet room.",
+        "Apply a warm cloth to tight neck/shoulder muscles or a cool cloth to your forehead."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Migraine",
+      "triggers": ["migraine / severe headache", "headache", "nausea", "dizziness / vertigo"],
+      "answer_boosts": ["throbbing on one side", "light/sound sensitivity"],
+      "rationale": "One-sided throbbing head pain with nausea and light/sound sensitivity matches a classic migraine pattern.",
+      "next_steps": ["Consult a doctor to confirm migraine management and rule out other headache causes if patterns change."],
+      "while_waiting_tips": [
+        "Lie down in a dark, quiet room with eyes closed and place a cool damp cloth on your forehead.",
+        "Sip plain water slowly to stay hydrated while nausea settles."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Benign Paroxysmal Positional Vertigo (BPPV)",
+      "triggers": ["dizziness / vertigo", "nausea"],
+      "answer_boosts": ["spinning dizziness triggered by turning head"],
+      "rationale": "Brief spinning episodes triggered by rolling in bed or tilting the head point toward inner-ear positional vertigo.",
+      "next_steps": ["See a doctor or ENT specialist for positional testing and guidance.", "Avoid driving or climbing ladders while dizzy."],
+      "while_waiting_tips": [
+        "Move your head slowly, sit on the edge of the bed for a minute before standing, and sip water calmly.",
+        "Rest upright with your head supported rather than tossing side to side."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Dehydration / Orthostatic Lightheadedness",
+      "triggers": ["dizziness / vertigo", "fatigue / weakness", "headache"],
+      "answer_boosts": ["lightheadedness when standing up quickly", "after skipping meals"],
+      "rationale": "Lightheadedness upon standing or after missed meals/fluids commonly reflects temporary dehydration or low blood sugar.",
+      "next_steps": ["See a doctor if dizziness persists despite eating and hydrating."],
+      "while_waiting_tips": [
+        "Sit or lie down immediately when lightheaded, and drink water or ORS slowly along with a light snack."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Peripheral Neuropathy / Nerve Compression (Carpal Tunnel or Sciatica)",
+      "triggers": ["tingling / numbness", "back pain", "wrist / hand pain", "neck pain"],
+      "answer_boosts": ["shooting down one leg", "wrist/thumb/fingers", "both hands/feet"],
+      "rationale": "Tingling, numbness, or shooting pain down a limb suggests nerve irritation such as sciatica, carpal tunnel, or peripheral neuropathy.",
+      "next_steps": ["Schedule a doctor visit for nerve and reflex examination.", "Seek urgent care immediately if new leg weakness or bladder/bowel loss occurs."],
+      "while_waiting_tips": [
+        "Keep wrists, neck, and lower back in a neutral supported posture and avoid heavy lifting or repetitive typing.",
+        "Avoid crossing legs for long periods and rest comfortably."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Muscle Strain, Ligament Sprain, or Osteoarthritis Flare",
+      "triggers": ["knee pain", "ankle pain / sprain", "back pain", "shoulder pain", "wrist / hand pain", "joint pain", "body aches / muscle cramps", "localized swelling"],
+      "answer_boosts": ["recent fall, twist, or heavy lift", "posture/overuse", "mild stiffness"],
+      "rationale": "Localized joint or muscle ache following physical load, twisting, or overuse typically represents soft-tissue strain or joint wear.",
+      "next_steps": ["Consult a doctor if pain persists past a few days, swelling worsens, or you cannot bear weight."],
+      "while_waiting_tips": [
+        "Rest and elevate the sore joint or limb; avoid heavy lifting or twisting movements.",
+        "Use a wrapped cool pack for 15 minutes if mildly swollen, or gentle warmth for stiff tight muscles."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Gout / Inflammatory Arthritis Flare",
+      "triggers": ["joint pain", "localized swelling", "knee pain", "ankle pain / sprain"],
+      "answer_boosts": ["sudden hot, swollen painful joint", "severe swelling"],
+      "rationale": "A suddenly hot, red, swollen, very tender joint without trauma warrants clinical review for gout or inflammatory arthritis.",
+      "next_steps": ["See a doctor promptly for joint evaluation and blood/fluid testing."],
+      "while_waiting_tips": [
+        "Elevate and completely rest the swollen joint; keep tight socks or shoes off the area and stay well hydrated with plain water."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Urinary Tract Infection (UTI / Cystitis)",
+      "triggers": ["painful urination", "frequent urination"],
+      "answer_boosts": ["cloudy or strong-smelling urine", "mild lower pelvic discomfort"],
+      "rationale": "Burning urination and frequent urge to urinate strongly indicate bladder/urethral infection requiring a urine test.",
+      "next_steps": ["Schedule a prompt doctor or clinic visit for a urine test.", "Seek urgent care if fever, chills, or lower-back pain appear."],
+      "while_waiting_tips": [
+        "Drink steady glasses of plain water throughout the day to help flush the urinary tract and do not hold urine.",
+        "Avoid coffee, soda, alcohol, and spicy foods that irritate the bladder."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Kidney Stone (Nephrolithiasis) / Pyelonephritis Evaluation",
+      "triggers": ["flank / side pain", "painful urination", "back pain", "vomiting", "fever"],
+      "answer_boosts": ["sharp waves of flank-to-groin", "fever, chills, or back/side pain", "visible blood"],
+      "rationale": "Waves of flank-to-groin pain or urinary symptoms with fever/blood require prompt medical imaging and urine/blood tests.",
+      "next_steps": ["Seek same-day medical or urgent care evaluation.", "Go to the ER if pain is uncontrollable or vomiting prevents keeping water down."],
+      "while_waiting_tips": [
+        "Sip plain water steadily (unless actively vomiting) and use a warm compress on your side/back if soothing while arranging care."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Contact Dermatitis or Eczema Flare",
+      "triggers": ["skin rash", "itching / dry skin"],
+      "answer_boosts": ["new soap/product", "dry scaly skin"],
+      "rationale": "Red, itchy, or dry patches after new products or environmental exposure commonly reflect contact dermatitis or eczema.",
+      "next_steps": ["Consult a clinician if the rash spreads, blisters, or shows signs of infection."],
+      "while_waiting_tips": [
+        "Wash gently with cool or lukewarm water only, pat dry, and wear loose soft cotton clothing.",
+        "Stop using suspected new soaps, lotions, or detergents and avoid scratching."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Urticaria (Hives)",
+      "triggers": ["hives / urticaria", "itching / dry skin", "skin rash"],
+      "answer_boosts": ["raised itchy welts"],
+      "rationale": "Shifting raised itchy welts indicate urticaria (hives), often triggered by foods, stress, or mild allergies.",
+      "next_steps": ["Call emergency services immediately if lip/tongue swelling or trouble breathing develops."],
+      "while_waiting_tips": [
+        "Keep skin cool with a cool damp cloth, wear loose cotton, and note any recent new foods or triggers."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Tinea (Ringworm / Fungal Skin Infection)",
+      "triggers": ["ring-shaped fungal rash", "skin rash", "itching / dry skin"],
+      "answer_boosts": ["circular scaly ring patch"],
+      "rationale": "Itchy circular patches with a raised scaly edge are characteristic of superficial fungal skin infection.",
+      "next_steps": ["See a doctor or pharmacist for appropriate skin evaluation and targeted care."],
+      "while_waiting_tips": [
+        "Keep the skin area clean and thoroughly dry, wear breathable cotton, and avoid sharing towels or clothing."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Herpes Zoster (Shingles)",
+      "triggers": ["blistering rash", "skin rash"],
+      "answer_boosts": ["painful clustered blisters along one side"],
+      "rationale": "Painful or burning clustered blisters arranged along one side of the body strongly suggest shingles, which benefits from early clinician care.",
+      "next_steps": ["See a doctor promptly—ideally within 48-72 hours of rash onset.", "Seek urgent care immediately if blisters appear near the eye or nose."],
+      "while_waiting_tips": [
+        "Keep the rash clean, dry, and loosely covered; apply cool damp compresses for comfort.",
+        "Avoid close contact with newborns, pregnant people, or anyone with weak immunity."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Otitis Media / Otitis Externa (Ear Infection)",
+      "triggers": ["ear pain", "ringing in ears"],
+      "answer_boosts": ["ear fullness/muffled hearing", "noticeable swelling, pus, or fever"],
+      "rationale": "Ear pain with muffled hearing, fluid discharge, or fever commonly indicates middle or outer ear inflammation.",
+      "next_steps": ["See a doctor for an otoscope ear exam within 24-48 hours."],
+      "while_waiting_tips": [
+        "Keep the ear completely dry and never insert cotton swabs or unprescribed drops.",
+        "Apply a warm cloth against the outer ear gently for comfort."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Dental Pulpitis / Gum Abscess / Oral Ulcer",
+      "triggers": ["tooth / gum pain", "mouth ulcer"],
+      "answer_boosts": ["sensitivity to hot/cold", "noticeable swelling, pus, or fever"],
+      "rationale": "Tooth sensitivity or gum swelling points to dental decay, gum inflammation, or a localized abscess needing dental care.",
+      "next_steps": ["Book a prompt dental appointment.", "Seek urgent care if facial swelling spreads, fever rises, or swallowing becomes difficult."],
+      "while_waiting_tips": [
+        "Rinse gently with warm salt water after meals and chew only on the opposite side.",
+        "Avoid very hot, icy cold, hard, or sugary foods."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Conjunctivitis (Pink Eye) / Stye / Dry Eye",
+      "triggers": ["eye redness / irritation"],
+      "answer_boosts": ["sticky or crusty discharge", "tender red bump along eyelid", "itchy, watery eyes"],
+      "rationale": "Red eyes with sticky discharge, lid tenderness, or itching reflect conjunctivitis, eyelid stye, or allergic/dry eye irritation.",
+      "next_steps": ["See a doctor or optometrist promptly—especially if you wear contact lenses or have blurry vision/pain."],
+      "while_waiting_tips": [
+        "Remove contact lenses immediately, avoid rubbing your eyes, and wash hands before/after touching your face.",
+        "Gently wipe crusting with a clean cloth dampened in cooled boiled water (or warm compress for a lid stye)."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Stress-Induced Palpitations / Generalized Anxiety",
+      "triggers": ["heart palpitations", "anxiety / stress", "sleep disturbance"],
+      "answer_boosts": ["during stress, caffeine intake"],
+      "rationale": "Stress, sleep loss, or excess stimulants can provoke benign racing heartbeats and anxious tension once cardiac red flags are ruled out.",
+      "next_steps": ["Schedule a routine primary-care check to review heart rhythm and stress.", "Call emergency services immediately if chest pain, fainting, or severe shortness of breath occurs."],
+      "while_waiting_tips": [
+        "Sit calmly, practice slow 4-second inhale / 6-second exhale breathing, and sip plain water.",
+        "Skip coffee, energy drinks, nicotine, and heavy screen stimulation."
+      ],
+      "default_urgency": "see_doctor_soon"
+    },
+    {
+      "name": "Primary Dysmenorrhea (Menstrual Cramps) / Pelvic Evaluation",
+      "triggers": ["menstrual / pelvic symptoms"],
+      "answer_boosts": ["mild cramping typical for cycle"],
+      "rationale": "Lower pelvic cramping during a menstrual period commonly reflects prostaglandin-driven uterine cramping, though severe/irregular pain needs review.",
+      "next_steps": ["See a doctor if bleeding is unusually heavy, pain is severe, or pregnancy is possible."],
+      "while_waiting_tips": [
+        "Place a warm water bottle or heating pad gently on the lower abdomen and stay hydrated with warm water or herbal tea."
+      ],
+      "default_urgency": "self_care"
+    },
+    {
+      "name": "Anemia, Hypothyroidism, or Diabetes Screening Needed",
+      "triggers": ["fatigue / weakness", "excessive thirst / metabolic change", "dizziness / vertigo"],
+      "answer_boosts": ["pale skin, breathlessness on stairs", "frequent urination, excessive thirst", "more than 1 week"],
+      "rationale": "Persistent fatigue, pale appearance, excessive thirst, frequent urination, or weight shifts warrant routine blood tests (CBC, TSH, HbA1c).",
+      "next_steps": ["Schedule a primary-care checkup for routine screening blood work."],
+      "while_waiting_tips": [
+        "Drink plain water regularly (avoiding sugary drinks if experiencing excessive thirst), eat balanced meals, and rest adequately."
+      ],
+      "default_urgency": "see_doctor_soon"
+    }
+  ]
+}

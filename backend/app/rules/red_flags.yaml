@@ -1,0 +1,131 @@
+version: 1
+emergency_message_template: >
+  Potential medical emergency detected. Please call {emergency_number} or go to the
+  nearest emergency department immediately. Do not wait for symptoms to worsen.
+
+rules:
+  - id: RF_CHEST_PAIN
+    category: cardiac
+    description: Chest pain, pressure, tightness, or pain radiating to arm/jaw
+    action: Call emergency services immediately and rest while waiting for help.
+    patterns:
+      - "\\bchest pain\\b"
+      - "\\bchest tightness\\b"
+      - "\\bchest pressure\\b"
+      - "\\bcrushing pain in (?:my )?chest\\b"
+      - "\\bpain radiating to (?:left |right )?(?:arm|jaw|shoulder|back)\\b"
+      - "\\bseene mein dard\\b"
+      - "\\bchhati mein dard\\b"
+
+  - id: RF_SEVERE_BREATHING
+    category: respiratory
+    description: Severe difficulty breathing, gasping, or inability to speak in full sentences
+    action: Seek immediate emergency medical care; sit upright if comfortable while calling for help.
+    patterns:
+      - "\\bcan'?t breathe\\b"
+      - "\\bcannot breathe\\b"
+      - "\\bsevere shortness of breath\\b"
+      - "\\bdifficulty breathing\\b"
+      - "\\bstruggling to breathe\\b"
+      - "\\bgasping for air\\b"
+      - "\\bblue lips\\b"
+      - "\\bsaans nahi aa rahi\\b"
+      - "\\bsaans lene mein (?:bahut )?dikkat\\b"
+      - "\\bsaans phoolna\\b"
+
+  - id: RF_FAINTING
+    category: neurological_circulatory
+    description: Fainting, loss of consciousness, or unresponsiveness
+    action: Call emergency services immediately and keep the person lying flat safely.
+    patterns:
+      - "\\bfainted\\b"
+      - "\\bfainting\\b"
+      - "\\bpassed out\\b"
+      - "\\bloss of consciousness\\b"
+      - "\\bunconscious\\b"
+      - "\\bunresponsive\\b"
+      - "\\bbehosh\\b"
+
+  - id: RF_CONFUSION
+    category: neurological
+    description: Sudden confusion, disorientation, or altered mental state
+    action: Seek emergency medical evaluation immediately.
+    patterns:
+      - "\\bsudden confusion\\b"
+      - "\\bdisoriented\\b"
+      - "\\bnot making sense\\b"
+      - "\\bdelirious\\b"
+      - "\\bconfused and (?:dizzy|weak|sleepy)\\b"
+
+  - id: RF_STROKE_SIGNS
+    category: stroke
+    description: Potential stroke signs (face drooping, arm weakness, slurred speech, sudden numbness)
+    action: Call emergency services immediately — note the time symptoms started.
+    patterns:
+      - "\\bface droop(?:ing)?\\b"
+      - "\\bslurred speech\\b"
+      - "\\bone side (?:weakness|numbness|paralysis)\\b"
+      - "\\bweakness on one side\\b"
+      - "\\bsudden numbness\\b"
+      - "\\bcan'?t move (?:my )?(?:arm|leg|face)\\b"
+      - "\\bsudden severe headache\\b"
+      - "\\bworst headache of (?:my )?life\\b"
+      - "\\bvision loss\\b"
+
+  - id: RF_SEVERE_BLEEDING
+    category: trauma_hemorrhage
+    description: Severe, uncontrolled bleeding or coughing/vomiting blood
+    action: Apply firm direct pressure to external wounds if safe and call emergency services immediately.
+    patterns:
+      - "\\bsevere bleeding\\b"
+      - "\\bheavy bleeding\\b"
+      - "\\bbleeding won'?t stop\\b"
+      - "\\buncontrolled bleeding\\b"
+      - "\\bvomiting blood\\b"
+      - "\\bcoughing up blood\\b"
+      - "\\bkhoon ki ulti\\b"
+      - "\\bbahut khoon beh raha\\b"
+
+  - id: RF_SUICIDAL_THOUGHTS
+    category: mental_health_crisis
+    description: Thoughts of self-harm or suicide
+    action: Call emergency services or a local crisis helpline immediately; stay with a trusted person.
+    patterns:
+      - "\\bsuicidal\\b"
+      - "\\bkill myself\\b"
+      - "\\bend my life\\b"
+      - "\\bwant to die\\b"
+      - "\\bhurt myself\\b"
+      - "\\bself[- ]harm\\b"
+      - "\\bmarne ka mann\\b"
+
+  - id: RF_INFANT_HIGH_FEVER
+    category: pediatric_emergency
+    description: High fever in a newborn or infant
+    action: Seek urgent emergency pediatric evaluation right away.
+    patterns:
+      - "\\b(?:infant|newborn|baby)\\b.*\\b(?:high fever|102|103|104|39|40|tej bukhaar)\\b"
+      - "\\b(?:high fever|102|103|104|39|40|tej bukhaar)\\b.*\\b(?:infant|newborn|baby)\\b"
+      - "\\b(?:[1-9]|1[0-1])[- ]month[- ]old\\b.*\\bfever\\b"
+      - "\\bnewborn\\b.*\\bfever\\b"
+
+  - id: RF_ANAPHYLAXIS
+    category: allergic_emergency
+    description: Signs of severe allergic reaction (swollen throat/tongue, trouble swallowing)
+    action: Call emergency services immediately.
+    patterns:
+      - "\\bthroat swelling\\b"
+      - "\\btongue swelling\\b"
+      - "\\bswollen lips and trouble breathing\\b"
+      - "\\bcan'?t swallow\\b.*\\bswelling\\b"
+      - "\\banaphylaxis\\b"
+
+  - id: RF_SEIZURE
+    category: neurological
+    description: Active or recent seizure/convulsion
+    action: Protect the head, turn gently onto one side if safe, and call emergency services.
+    patterns:
+      - "\\bseizure\\b"
+      - "\\bconvulsion\\b"
+      - "\\bfits\\b.*\\bshaking\\b"
+      - "\\bmirgi\\b"

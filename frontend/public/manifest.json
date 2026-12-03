@@ -1,0 +1,9 @@
+{
+  "name": "HealthSense — AI Health Triage Assistant",
+  "short_name": "HealthSense",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0d9488",
+  "description": "Safety-first symptom understanding assistant with offline-lite emergency red-flag screening."
+}
