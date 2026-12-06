@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { Loader2, Send } from 'lucide-react';
-import type { FamilyProfile } from '../types/triage';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Check, Loader2, Pencil, Send } from 'lucide-react';
+import type { FamilyProfile, MedicalProfile } from '../types/triage';
 import { BodyMapSVG } from './BodyMapSVG';
 import { DisclaimerBanner } from './DisclaimerBanner';
 import { VoiceInputButton } from './VoiceInputButton';
@@ -8,9 +8,14 @@ import { VoiceInputButton } from './VoiceInputButton';
 interface SymptomChatInputProps {
   emergencyNumber: string;
   selectedProfile: FamilyProfile | null;
+  selectedMedicalProfile?: MedicalProfile | null;
   loading: boolean;
   error: string | null;
-  onSubmit: (text: string, bodyPart: string | null) => void;
+  onSubmit: (
+    text: string,
+    bodyPart: string | null,
+    confirmedContext?: { age: number | null; conditions: string[] },
+  ) => void;
 }
 
 const EXAMPLE_PROMPTS = [
@@ -23,6 +28,7 @@ const EXAMPLE_PROMPTS = [
 export function SymptomChatInput({
   emergencyNumber,
   selectedProfile,
+  selectedMedicalProfile,
   loading,
   error,
   onSubmit,
@@ -31,10 +37,46 @@ export function SymptomChatInput({
   const [bodyPart, setBodyPart] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
+  const [editingProfileCtx, setEditingProfileCtx] = useState(false);
+  const [confirmedAge, setConfirmedAge] = useState<string>(
+    selectedProfile?.age !== null && selectedProfile?.age !== undefined
+      ? String(selectedProfile.age)
+      : '',
+  );
+  const [confirmedConditions, setConfirmedConditions] = useState<string>('');
+
+  useEffect(() => {
+    setConfirmedAge(
+      selectedProfile?.age !== null && selectedProfile?.age !== undefined
+        ? String(selectedProfile.age)
+        : '',
+    );
+    const merged = Array.from(
+      new Set([
+        ...(selectedProfile?.existing_conditions ?? []),
+        ...(selectedMedicalProfile?.chronic_conditions ?? []),
+      ]),
+    );
+    setConfirmedConditions(merged.join(', '));
+    setEditingProfileCtx(false);
+  }, [selectedProfile, selectedMedicalProfile]);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (text.trim().length < 3 || loading) return;
-    onSubmit(text.trim(), bodyPart);
+    if (selectedProfile) {
+      const parsedAge = confirmedAge.trim() ? Number(confirmedAge) : null;
+      const parsedConds = confirmedConditions
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+      onSubmit(text.trim(), bodyPart, {
+        age: Number.isNaN(parsedAge) ? null : parsedAge,
+        conditions: parsedConds,
+      });
+    } else {
+      onSubmit(text.trim(), bodyPart);
+    }
   };
 
   return (
@@ -42,12 +84,55 @@ export function SymptomChatInput({
       <DisclaimerBanner emergencyNumber={emergencyNumber} compact />
 
       {selectedProfile && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 text-xs text-teal-900 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
-          Checking symptoms for <strong>{selectedProfile.label}</strong>
-          {selectedProfile.age !== null ? ` (Age ${selectedProfile.age})` : ''}
-          {selectedProfile.existing_conditions.length > 0
-            ? ` • Conditions: ${selectedProfile.existing_conditions.join(', ')}`
-            : ''}
+        <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 text-xs text-teal-900 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              Checking symptoms for <strong>{selectedProfile.label}</strong>
+              {confirmedAge ? ` (Age ${confirmedAge})` : ' (Age unspecified)'}
+              {confirmedConditions
+                ? ` • Conditions: ${confirmedConditions}`
+                : ' • No chronic conditions listed'}
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditingProfileCtx((prev) => !prev)}
+              className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2 py-1 text-[11px] font-medium text-teal-800 hover:bg-teal-100 dark:border-teal-700 dark:bg-slate-900 dark:text-teal-200"
+            >
+              {editingProfileCtx ? (
+                <>
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  Confirm
+                </>
+              ) : (
+                <>
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                  Confirm / Edit
+                </>
+              )}
+            </button>
+          </div>
+          {editingProfileCtx && (
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              <input
+                type="number"
+                min="0"
+                max="120"
+                aria-label="Confirmed age"
+                placeholder="Age"
+                value={confirmedAge}
+                onChange={(e) => setConfirmedAge(e.target.value)}
+                className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-slate-900 dark:border-teal-700 dark:bg-slate-900 dark:text-white"
+              />
+              <input
+                type="text"
+                aria-label="Confirmed existing conditions"
+                placeholder="Conditions (comma-separated)"
+                value={confirmedConditions}
+                onChange={(e) => setConfirmedConditions(e.target.value)}
+                className="col-span-2 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-slate-900 dark:border-teal-700 dark:bg-slate-900 dark:text-white"
+              />
+            </div>
+          )}
         </div>
       )}
 

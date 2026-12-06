@@ -46,6 +46,29 @@ class Settings(BaseSettings):
     whisper_backend: Literal["faster_whisper", "openai_api", "mock"] = "mock"
     whisper_model: str = "base"
 
+    # Phase 6: Auth, Field-Level Encryption & Privacy
+    jwt_secret_key: str = "dev-insecure-healthsense-jwt-secret-change-in-prod"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 10080  # 7 days
+    field_encryption_key: str = ""
+    otp_provider: Literal["mock", "twilio"] = "mock"
+    privacy_policy_version: str = "2026-01-dpdp"
+
+    # Phase 7: Emergency Mode (Pluggable Notification, Places & Simulated Ambulance)
+    notification_provider: Literal["mock", "twilio"] = "mock"
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_from_phone: str = ""
+    twilio_whatsapp_from: str = ""
+    places_provider: Literal["mock", "osm", "google_places"] = "mock"
+    google_places_api_key: str = ""
+    ambulance_provider: Literal["mock"] = "mock"
+    emergency_alert_cooldown_seconds: int = 60
+
+    # Phase 9: AI Voice Health Assistant ("Sehat Saathi") & Avatar Provider
+    assistant_name: str = "Sehat Saathi"
+    avatar_provider: Literal["svg_2d", "heygen", "did", "tavus"] = "svg_2d"
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS origins."""

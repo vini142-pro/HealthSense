@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import type { ExtractedSymptoms, FollowUpQuestion, NormalizedMapping } from '../types/triage';
 
@@ -22,6 +22,12 @@ export function FollowUpCards({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [otherMode, setOtherMode] = useState<Record<string, boolean>>({});
   const [otherText, setOtherText] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setAnswers({});
+    setOtherMode({});
+    setOtherText({});
+  }, [questions]);
 
   const selectOption = (questionId: string, option: string) => {
     setOtherMode((prev) => ({ ...prev, [questionId]: false }));

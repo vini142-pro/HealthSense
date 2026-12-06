@@ -106,6 +106,7 @@ def run_evaluation(
                             extracted=extracted,
                             answers=answers,
                             emergency_number="112 / 911",
+                            raw_text=f"{text} {normalized}",
                         )
                         retrieval = retriever.retrieve(f"{normalized} {' '.join(extracted.symptoms)}")
                         result = explainer.enrich(base, extracted, answers, retrieval)
@@ -116,6 +117,7 @@ def run_evaluation(
                         extracted=extracted,
                         answers=answers,
                         emergency_number="112 / 911",
+                        raw_text=f"{text} {normalized}",
                     )
                     retrieval = retriever.retrieve(f"{normalized} {' '.join(extracted.symptoms)}")
                     result = explainer.enrich(base, extracted, answers, retrieval)

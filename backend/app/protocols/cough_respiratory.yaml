@@ -1,0 +1,193 @@
+complaint: cough_respiratory
+display_name: Cough, Sore Throat & Breathing Symptoms
+priority: 26
+aliases:
+  - cough
+  - dry cough
+  - wet cough
+  - phlegm
+  - sore throat
+  - runny nose
+  - nasal congestion
+  - shortness of breath
+  - wheezing
+  - khansi
+  - khaansi
+  - gala kharab
+  - zukaam
+  - zukam
+  - खांसी
+  - गला खराब
+default_urgency: self_care
+
+red_flag_questions:
+  - id: resp_red_flags
+    text:
+      en: "Are you having severe trouble breathing at rest, bluish lips, inability to speak full sentences, drooling, or coughing up blood?"
+      hi: "क्या आपको आराम करते समय भी सांस लेने में गंभीर दिक्कत, नीले होंठ, लार टपकना या खांसी में खून आ रहा है?"
+      hinglish: "Kya aaram mein bhi saans lene mein bahut dikkat, neele honth, ya khansi mein khoon aa raha hai?"
+    answer_type: choice
+    options:
+      - "No severe trouble breathing, blue lips, or coughing blood"
+      - "Yes — severe trouble breathing, blue lips, drooling, or coughing blood"
+    separates_causes:
+      - "Acute Respiratory / Airway Emergency"
+      - "Acute Bronchitis"
+      - "Pneumonia"
+
+required_questions:
+  - id: resp_sputum_fever
+    text:
+      en: "Which best describes your cough, throat, and fever pattern?"
+      hi: "आपकी खांसी, गले और बुखार की स्थिति कैसी है?"
+      hinglish: "Aapki khansi, gale aur bukhaar ki sthiti kaisi hai?"
+    answer_type: choice
+    options:
+      - "Runny nose, mild dry cough, no or low fever"
+      - "No cough, mainly throat pain and fever"
+      - "Thick phlegm with moderate/high fever"
+      - "Dry nagging cough worse at night or with dust"
+    separates_causes:
+      - "Common Cold (Viral URI)"
+      - "Tonsillitis / Strep Pharyngitis"
+      - "Acute Bronchitis"
+      - "Pneumonia"
+      - "Asthma / Reactive Airway"
+  - id: resp_wheeze
+    text:
+      en: "Do you hear wheezing or feel mild chest tightness when walking?"
+      hi: "क्या चलने पर हल्की घरघराहट या सीने में जकड़न महसूस होती है?"
+      hinglish: "Kya chalne par halki ghargharahat (wheezing) ya chest tightness lagti hai?"
+    answer_type: choice
+    options:
+      - "No wheezing or chest tightness"
+      - "Mild chest rattling without severe breathlessness"
+      - "Yes — noticeable wheezing or shortness of breath on exertion"
+    separates_causes:
+      - "Asthma / Reactive Airway"
+      - "Acute Bronchitis"
+      - "Common Cold (Viral URI)"
+
+conditional_questions:
+  - id: throat_tonsils
+    trigger_if:
+      question_id: resp_sputum_fever
+      contains_any:
+        - "throat pain"
+        - "mainly throat"
+    text:
+      en: "Do you have swollen tonsils, white spots on throat, or tender neck glands?"
+      hi: "क्या आपके टॉन्सिल सूजे हैं या गर्दन में दर्दनाक गिल्टियां हैं?"
+      hinglish: "Kya tonsils sooje hue hain ya gardan mein dard wali gilthiyan hain?"
+    answer_type: choice
+    options:
+      - "No swollen glands, mild scratchiness only"
+      - "Swollen tonsils or tender neck glands with fever"
+    separates_causes:
+      - "Tonsillitis / Strep Pharyngitis"
+      - "Common Cold (Viral URI)"
+
+possible_causes:
+  - name: "Common Cold (Viral URI)"
+    base_score: 0.65
+    rationale: "Runny nose, mild cough, and scratchy throat without high fever commonly reflect a self-limited viral cold."
+    raise_if:
+      - when: "runny nose"
+        weight: 2.5
+        reason: "Nasal discharge + mild cough favors viral upper respiratory infection."
+      - when: "no wheezing"
+        weight: 0.8
+        reason: "Clear lower airway lowers bronchitis/asthma."
+    while_waiting_tips:
+      - "Sip warm water, clear soups, or herbal tea and inhale warm steam to soothe airways."
+      - "Gargle gently with warm salt water if throat feels scratchy."
+    next_steps:
+      - "Rest and monitor over 3-5 days; see a doctor if fever spikes or cough worsens."
+
+  - name: "Acute Bronchitis"
+    base_score: 0.4
+    rationale: "A wet cough with thick phlegm and mild chest rattling commonly indicates bronchial tube inflammation."
+    raise_if:
+      - when: "thick phlegm"
+        weight: 2.8
+        reason: "Productive phlegm favors bronchitis or lower airway infection."
+      - when: "chest rattling"
+        weight: 2.0
+        reason: "Chest rattling suggests bronchial mucus."
+    while_waiting_tips:
+      - "Drink warm fluids steadily to thin airway mucus and sit upright in smoke-free air."
+    next_steps:
+      - "Book a doctor visit to examine your chest and lungs."
+
+  - name: "Pneumonia (Lower Respiratory Infection)"
+    base_score: 0.25
+    rationale: "Thick phlegm paired with moderate/high fever and chest symptoms warrants prompt clinical exam to rule out pneumonia."
+    raise_if:
+      - when: "thick phlegm with moderate/high fever"
+        weight: 3.0
+        reason: "Productive cough + significant fever elevates pneumonia suspicion."
+      - when: "shortness of breath on exertion"
+        weight: 1.5
+        reason: "Exertional dyspnea supports lower respiratory involvement."
+    while_waiting_tips:
+      - "Rest propped upright with pillows, sip warm water, and monitor breathing rate."
+    next_steps:
+      - "See a doctor promptly (within 24 hours) for lung examination and chest evaluation."
+
+  - name: "Tonsillitis / Strep Pharyngitis"
+    base_score: 0.35
+    rationale: "Fever with painful swallowing and swollen tonsils/neck glands without cough suggests tonsillitis or strep throat."
+    raise_if:
+      - when: "mainly throat pain and fever"
+        weight: 2.6
+        reason: "Absence of cough with throat pain + fever matches Centor pharyngitis pattern."
+      - when: "swollen tonsils"
+        weight: 2.8
+        reason: "Swollen tonsils/tender cervical nodes strongly favor tonsillitis."
+    while_waiting_tips:
+      - "Gargle gently with warm salt water 3-4 times daily and eat soft soothing foods."
+    next_steps:
+      - "See a doctor for a throat exam and rapid strep/bacterial check."
+
+  - name: "Asthma / Reactive Airway"
+    base_score: 0.3
+    rationale: "Dry nagging cough with wheezing or dust triggers suggests bronchial hyperreactivity or asthma."
+    raise_if:
+      - when: "wheezing"
+        weight: 2.8
+        reason: "Wheezing strongly suggests reactive airway narrowing."
+      - when: "worse at night or with dust"
+        weight: 1.8
+        reason: "Nocturnal/trigger pattern fits asthma."
+    while_waiting_tips:
+      - "Sit upright calmly away from dust, smoke, or strong scents."
+    next_steps:
+      - "Consult a doctor promptly to evaluate airway function."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Severe trouble breathing, blue lips, drooling, or hemoptysis requires immediate emergency care."
+    when_any_matches:
+      - question_id: resp_red_flags
+        contains_any:
+          - "yes — severe trouble"
+          - "blue lips"
+          - "drooling"
+          - "coughing blood"
+        exclude_if_contains:
+          - "no severe trouble"
+  - urgency: see_doctor_soon
+    reason: "Thick phlegm with high fever, wheezing, or swollen tonsils with fever needs clinician evaluation."
+    when_any_matches:
+      - question_id: resp_sputum_fever
+        contains_any:
+          - "moderate/high fever"
+          - "throat pain and fever"
+      - question_id: resp_wheeze
+        contains_any:
+          - "noticeable wheezing"
+          - "mild chest rattling"
+      - question_id: throat_tonsils
+        contains_any:
+          - "swollen tonsils"

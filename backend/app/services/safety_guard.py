@@ -121,6 +121,7 @@ class SafetyGuard:
                     name=safe_name,
                     likelihood=item.likelihood,
                     rationale=safe_rat,
+                    influencing_answers=list(item.influencing_answers),
                 )
             )
 

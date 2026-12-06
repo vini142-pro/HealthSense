@@ -23,6 +23,7 @@ import { WhyThisResultPanel } from './WhyThisResultPanel';
 interface ResultViewProps {
   result: TriageResult;
   privacyMode?: boolean;
+  onOpenDoctors?: () => void;
   onStartOver: () => void;
 }
 
@@ -32,7 +33,12 @@ const LIKELIHOOD_BADGE: Record<LikelihoodLevel, string> = {
   'less likely': 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
 };
 
-export function ResultView({ result, privacyMode = false, onStartOver }: ResultViewProps) {
+export function ResultView({
+  result,
+  privacyMode = false,
+  onOpenDoctors,
+  onStartOver,
+}: ResultViewProps) {
   const [feedbackSent, setFeedbackSent] = useState(false);
 
   const handleFeedback = async (helpful: boolean) => {
@@ -99,6 +105,18 @@ export function ResultView({ result, privacyMode = false, onStartOver }: ResultV
                 <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {item.rationale}
                 </p>
+                {(item.influencing_answers?.length ?? 0) > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {item.influencing_answers!.map((inf) => (
+                      <span
+                        key={inf}
+                        className="rounded-md bg-white/80 px-2 py-0.5 text-[11px] text-slate-700 border border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700"
+                      >
+                        {inf}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -138,6 +156,22 @@ export function ResultView({ result, privacyMode = false, onStartOver }: ResultV
               ))}
             </ul>
           </div>
+
+          {(result.what_i_still_dont_know?.length ?? 0) > 0 && (
+            <div>
+              <h3 className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-2">
+                What I Still Don&apos;t Know
+              </h3>
+              <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                {result.what_i_still_dont_know!.map((item) => (
+                  <li key={item} className="flex items-start gap-1.5">
+                    <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {result.missing_info.length > 0 && (
             <div>
@@ -253,6 +287,27 @@ export function ResultView({ result, privacyMode = false, onStartOver }: ResultV
       )}
 
       <NearbyCareFinder urgency={result.urgency} />
+
+      {onOpenDoctors && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50/70 px-5 py-4 dark:border-teal-900/60 dark:bg-teal-950/30">
+          <div className="text-xs text-slate-700 dark:text-slate-200">
+            <div className="font-bold text-sm text-slate-900 dark:text-white">
+              Need to book an in-person visit?
+            </div>
+            <div>
+              Browse specialty-matched demo doctors by distance and fee, with an automatic
+              what-to-carry checklist.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenDoctors}
+            className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+          >
+            Find Doctors &amp; Book
+          </button>
+        </div>
+      )}
 
       <DoctorSummaryCard
         summary={result.doctor_summary}

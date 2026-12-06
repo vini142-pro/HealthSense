@@ -2,17 +2,25 @@ import { useEffect, useState } from 'react';
 import {
   createProfile,
   deleteProfile,
+  fetchCurrentUser,
+  getAuthToken,
   listProfiles,
+  setAuthToken,
   startTriage,
   submitFollowUpAnswers,
 } from './api/client';
+import { AuthModal } from './components/AuthModal';
+import { DoctorDashboardModal } from './components/DoctorDashboardModal';
+import { DoctorDirectoryModal } from './components/DoctorDirectoryModal';
 import { EmergencyScreen } from './components/EmergencyScreen';
 import { FollowUpCards } from './components/FollowUpCards';
 import { LandingPage } from './components/LandingPage';
 import { Layout } from './components/Layout';
+import { PrivacyCenterModal } from './components/PrivacyCenterModal';
 import { ProfileManagerModal } from './components/ProfileManagerModal';
 import { ResultView } from './components/ResultView';
 import { SymptomChatInput } from './components/SymptomChatInput';
+import { VoiceAssistantModal } from './components/VoiceAssistantModal';
 import { checkOfflineRedFlags } from './data/offlineRedFlags';
 import { EvalDashboardPage } from './pages/EvalDashboardPage';
 import type {
@@ -20,9 +28,11 @@ import type {
   ExtractedSymptoms,
   FamilyProfile,
   FollowUpQuestion,
+  MedicalProfile,
   NormalizedMapping,
   RedFlagResult,
   TriageResult,
+  UserAccount,
 } from './types/triage';
 
 type ScreenStep = 'landing' | 'input' | 'followup' | 'emergency' | 'result' | 'evals';
@@ -36,8 +46,16 @@ export function App() {
   const [emergencyNumber, setEmergencyNumber] = useState('112 / 911');
   const [step, setStep] = useState<ScreenStep>('landing');
 
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showPrivacyCenter, setShowPrivacyCenter] = useState(false);
+  const [showDoctorsModal, setShowDoctorsModal] = useState(false);
+  const [showDoctorPortal, setShowDoctorPortal] = useState(false);
+  const [showVoiceAssistant, setShowVoiceAssistant] = useState(false);
+
   const [profiles, setProfiles] = useState<FamilyProfile[]>([]);
   const [selectedProfile, setSelectedProfile] = useState<FamilyProfile | null>(null);
+  const [selectedMedicalProfile, setSelectedMedicalProfile] = useState<MedicalProfile | null>(null);
   const [showProfilesModal, setShowProfilesModal] = useState(false);
 
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -68,10 +86,21 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const token = getAuthToken();
+    if (!token || isOffline) return;
+    fetchCurrentUser()
+      .then(setCurrentUser)
+      .catch(() => {
+        setAuthToken(null);
+        setCurrentUser(null);
+      });
+  }, [isOffline]);
+
+  useEffect(() => {
     if (!privacyMode && !isOffline) {
       listProfiles().then(setProfiles).catch(() => undefined);
     }
-  }, [privacyMode, isOffline]);
+  }, [privacyMode, isOffline, currentUser]);
 
   const resetFlow = (targetStep: ScreenStep = 'landing') => {
     setSessionId(null);
@@ -86,7 +115,19 @@ export function App() {
     setStep(targetStep);
   };
 
-  const handleStartTriage = async (symptomText: string, bodyPart: string | null) => {
+  const handleLogout = () => {
+    setAuthToken(null);
+    setCurrentUser(null);
+    setSelectedProfile(null);
+    setSelectedMedicalProfile(null);
+    setProfiles([]);
+  };
+
+  const handleStartTriage = async (
+    symptomText: string,
+    bodyPart: string | null,
+    confirmedContext?: { age: number | null; conditions: string[] },
+  ) => {
     setLoading(true);
     setError(null);
     setOfflineNote(null);
@@ -106,10 +147,25 @@ export function App() {
       return;
     }
 
+    const effectiveProfile: FamilyProfile | null = selectedProfile
+      ? {
+          ...selectedProfile,
+          age: confirmedContext ? confirmedContext.age : selectedProfile.age,
+          existing_conditions: confirmedContext
+            ? confirmedContext.conditions
+            : Array.from(
+                new Set([
+                  ...selectedProfile.existing_conditions,
+                  ...(selectedMedicalProfile?.chronic_conditions ?? []),
+                ]),
+              ),
+        }
+      : null;
+
     try {
       const response = await startTriage(symptomText, emergencyNumber, bodyPart, {
         privacyMode,
-        profile: selectedProfile,
+        profile: effectiveProfile,
       });
       setSessionId(response.session_id);
       setExtracted(response.extracted_symptoms);
@@ -124,7 +180,11 @@ export function App() {
         });
       }
 
-      if (response.status === 'emergency') {
+      if (
+        response.status === 'emergency' ||
+        response.result?.is_emergency ||
+        response.result?.urgency === 'urgent_care_now'
+      ) {
         setResult(response.result);
         setStep('emergency');
       } else if (response.status === 'completed' && response.result) {
@@ -157,8 +217,18 @@ export function App() {
         privacyMode,
         ephemeralContext: privacyMode ? ephemeralContext : null,
       });
-      if (response.status === 'emergency' && response.red_flag) {
-        setRedFlag(response.red_flag);
+      if (
+        (response.status === 'emergency' && response.red_flag) ||
+        response.result?.is_emergency ||
+        response.result?.urgency === 'urgent_care_now'
+      ) {
+        setRedFlag(
+          response.red_flag ?? {
+            is_emergency: true,
+            matched_rules: [],
+            message: response.result?.urgency_label || 'Urgent medical evaluation recommended.',
+          },
+        );
         setResult(response.result);
         setStep('emergency');
       } else if (response.status === 'needs_followup') {
@@ -188,11 +258,13 @@ export function App() {
       };
       setProfiles((prev) => [...prev, localProfile]);
       setSelectedProfile(localProfile);
+      setSelectedMedicalProfile(null);
       return;
     }
     const created = await createProfile(payload);
     setProfiles((prev) => [...prev, created]);
     setSelectedProfile(created);
+    setSelectedMedicalProfile(null);
   };
 
   const handleDeleteProfile = async (profileId: string) => {
@@ -202,6 +274,7 @@ export function App() {
     setProfiles((prev) => prev.filter((p) => p.id !== profileId));
     if (selectedProfile?.id === profileId) {
       setSelectedProfile(null);
+      setSelectedMedicalProfile(null);
     }
   };
 
@@ -214,6 +287,13 @@ export function App() {
       isOffline={isOffline}
       emergencyNumber={emergencyNumber}
       onChangeEmergencyNumber={setEmergencyNumber}
+      currentUser={currentUser}
+      onOpenAuth={() => setShowAuthModal(true)}
+      onLogout={handleLogout}
+      onOpenPrivacyCenter={() => setShowPrivacyCenter(true)}
+      onOpenDoctors={() => setShowDoctorsModal(true)}
+      onOpenDoctorPortal={() => setShowDoctorPortal(true)}
+      onOpenVoiceAssistant={() => setShowVoiceAssistant(true)}
       selectedProfile={selectedProfile}
       onOpenProfiles={() => setShowProfilesModal(true)}
       onOpenEvals={() => setStep('evals')}
@@ -223,6 +303,7 @@ export function App() {
         <LandingPage
           emergencyNumber={emergencyNumber}
           onStartCheck={() => resetFlow('input')}
+          onOpenVoiceAssistant={() => setShowVoiceAssistant(true)}
         />
       )}
 
@@ -239,6 +320,7 @@ export function App() {
           <SymptomChatInput
             emergencyNumber={emergencyNumber}
             selectedProfile={selectedProfile}
+            selectedMedicalProfile={selectedMedicalProfile}
             loading={loading}
             error={error}
             onSubmit={handleStartTriage}
@@ -262,6 +344,9 @@ export function App() {
           redFlag={redFlag}
           result={result}
           emergencyNumber={emergencyNumber}
+          sessionId={sessionId}
+          selectedProfile={selectedProfile}
+          onViewSummary={() => setStep('result')}
           onStartOver={() => resetFlow('input')}
         />
       )}
@@ -270,6 +355,7 @@ export function App() {
         <ResultView
           result={result}
           privacyMode={privacyMode}
+          onOpenDoctors={() => setShowDoctorsModal(true)}
           onStartOver={() => resetFlow('input')}
         />
       )}
@@ -280,16 +366,78 @@ export function App() {
 
       {showProfilesModal && (
         <ProfileManagerModal
+          currentUser={currentUser}
           profiles={profiles}
           selectedProfileId={selectedProfile?.id ?? null}
           privacyMode={privacyMode}
-          onSelectProfile={(profile) => {
+          onSelectProfile={(profile, med) => {
             setSelectedProfile(profile);
+            setSelectedMedicalProfile(med ?? null);
             setShowProfilesModal(false);
           }}
+          onMedicalUpdated={(med) => setSelectedMedicalProfile(med)}
           onCreateProfile={handleCreateProfile}
           onDeleteProfile={handleDeleteProfile}
+          onOpenAuth={() => {
+            setShowProfilesModal(false);
+            setShowAuthModal(true);
+          }}
           onClose={() => setShowProfilesModal(false)}
+        />
+      )}
+
+      {showAuthModal && (
+        <AuthModal
+          onAuthenticated={(user) => {
+            setCurrentUser(user);
+            setPrivacyMode(false);
+            setShowAuthModal(false);
+          }}
+          onContinueAsGuest={() => {
+            setPrivacyMode(true);
+            handleLogout();
+            setShowAuthModal(false);
+          }}
+          onClose={() => setShowAuthModal(false)}
+        />
+      )}
+
+      {showPrivacyCenter && (
+        <PrivacyCenterModal
+          currentUser={currentUser}
+          onAccountDeleted={() => {
+            handleLogout();
+            setShowPrivacyCenter(false);
+          }}
+          onClose={() => setShowPrivacyCenter(false)}
+        />
+      )}
+
+      {showDoctorsModal && (
+        <DoctorDirectoryModal
+          currentUser={currentUser}
+          selectedProfile={selectedProfile}
+          triageResult={result}
+          sessionId={sessionId}
+          onClose={() => setShowDoctorsModal(false)}
+        />
+      )}
+
+      {showDoctorPortal && (
+        <DoctorDashboardModal onClose={() => setShowDoctorPortal(false)} />
+      )}
+
+      {showVoiceAssistant && (
+        <VoiceAssistantModal
+          emergencyNumber={emergencyNumber}
+          selectedProfile={selectedProfile}
+          onEmergencyTriggered={(rf, triageRes) => {
+            setShowVoiceAssistant(false);
+            setRedFlag(rf);
+            setResult(triageRes);
+            setStep('emergency');
+          }}
+          onClose={() => setShowVoiceAssistant(false)}
         />
       )}
     </Layout>

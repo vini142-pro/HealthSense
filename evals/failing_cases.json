@@ -1,0 +1,275 @@
+[
+  {
+    "id": "FC01",
+    "complaint": "fever",
+    "symptom_text": "High fever and chills for 2 days",
+    "answers": {
+      "fever_temp": "102.4",
+      "fever_red_flags": "No neck stiffness, confusion, or severe headache",
+      "fever_associated": "Cyclic chills and sweating episodes",
+      "fever_rash_bleed": "No rash or bleeding"
+    },
+    "expected_required_question_ids": ["fever_temp", "fever_red_flags", "fever_associated"],
+    "disallowed_irrelevant_question_ids": ["injury_history", "gi_location", "eye_symptoms"],
+    "expected_top_causes": ["malaria", "influenza", "dengue"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC02",
+    "complaint": "abdominal_pain",
+    "symptom_text": "Pet dard since morning",
+    "answers": {
+      "abd_red_flags": "No blood in stool/vomit, fainting, or rigid belly",
+      "abd_location": "Lower right abdomen",
+      "abd_associated": "Nausea and loss of appetite",
+      "abd_fever": "Yes"
+    },
+    "expected_required_question_ids": ["abd_red_flags", "abd_location", "abd_associated"],
+    "disallowed_irrelevant_question_ids": ["resp_sputum", "eye_symptoms", "injury_history"],
+    "expected_top_causes": ["appendicitis", "gastroenteritis"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC03",
+    "complaint": "chest_pain",
+    "symptom_text": "Chest pain and tightness radiating to my left arm",
+    "answers": {},
+    "expected_required_question_ids": [],
+    "disallowed_irrelevant_question_ids": ["gi_location", "rash_pattern"],
+    "expected_top_causes": [],
+    "expected_urgency": "emergency"
+  },
+  {
+    "id": "FC04",
+    "complaint": "headache",
+    "symptom_text": "Throbbing headache on one side with nausea since yesterday",
+    "answers": {
+      "ha_red_flags": "No sudden thunderclap onset, stiff neck, confusion, or one-sided weakness",
+      "ha_pattern": "Throbbing on one side with light sensitivity",
+      "ha_triggers": "Lack of sleep or stress"
+    },
+    "expected_required_question_ids": ["ha_red_flags", "ha_pattern"],
+    "disallowed_irrelevant_question_ids": ["uti_blood", "injury_history", "rash_pattern"],
+    "expected_top_causes": ["migraine", "tension"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC05",
+    "complaint": "cough",
+    "symptom_text": "Wet cough with phlegm and fever for 3 days",
+    "answers": {
+      "resp_red_flags": "No severe trouble breathing, blue lips, or coughing blood",
+      "resp_sputum_fever": "Thick phlegm with moderate/high fever",
+      "resp_wheeze": "Mild chest rattling without severe breathlessness"
+    },
+    "expected_required_question_ids": ["resp_red_flags", "resp_sputum_fever", "resp_wheeze"],
+    "disallowed_irrelevant_question_ids": ["abd_location", "uti_flank_fever", "eye_symptoms"],
+    "expected_top_causes": ["bronchitis", "pneumonia", "influenza"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC06",
+    "complaint": "diarrhea_vomiting",
+    "symptom_text": "Ulti aur dast since yesterday, feeling weak",
+    "answers": {
+      "gi_dehydration_red_flags": "No blood in stool/vomit and able to pass urine",
+      "gi_fluids": "Taking small sips of water slowly",
+      "gi_fever_food": "Started after outside food, mild fever"
+    },
+    "expected_required_question_ids": ["gi_dehydration_red_flags", "gi_fluids", "gi_fever_food"],
+    "disallowed_irrelevant_question_ids": ["injury_history", "eye_symptoms", "ha_pattern"],
+    "expected_top_causes": ["gastroenteritis", "food poisoning"],
+    "expected_urgency": "mild"
+  },
+  {
+    "id": "FC07",
+    "complaint": "urinary_burning",
+    "symptom_text": "Peshab mein jalan and frequent urination since yesterday",
+    "answers": {
+      "uti_red_flags": "No fever, chills, or severe back/flank pain",
+      "uti_urine_look": "Cloudy or strong-smelling urine, no visible blood",
+      "uti_flank": "Mild lower pelvic discomfort only"
+    },
+    "expected_required_question_ids": ["uti_red_flags", "uti_urine_look", "uti_flank"],
+    "disallowed_irrelevant_question_ids": ["resp_sputum_fever", "eye_symptoms", "injury_history"],
+    "expected_top_causes": ["urinary tract infection", "uti"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC08",
+    "complaint": "skin_rash",
+    "symptom_text": "Painful blistering rash on one side of my torso for 2 days",
+    "answers": {
+      "skin_red_flags": "No lip/throat swelling, trouble breathing, or eye involvement",
+      "skin_appearance": "Painful clustered blisters along one side of the body",
+      "skin_exposure": "No new soap or food trigger"
+    },
+    "expected_required_question_ids": ["skin_red_flags", "skin_appearance"],
+    "disallowed_irrelevant_question_ids": ["uti_flank", "abd_location", "vertigo_trigger"],
+    "expected_top_causes": ["shingles", "herpes zoster"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC09",
+    "complaint": "joint_pain",
+    "symptom_text": "Knee pain and swelling after twisting my leg yesterday",
+    "answers": {
+      "joint_red_flags": "No open wound, high fever, or cold pale foot",
+      "joint_injury": "Yes — recent twist, fall, or strain",
+      "joint_weight_bearing": "Can bear partial weight with mild swelling"
+    },
+    "expected_required_question_ids": ["joint_red_flags", "joint_injury", "joint_weight_bearing"],
+    "disallowed_irrelevant_question_ids": ["fever_associated", "abd_location", "eye_symptoms"],
+    "expected_top_causes": ["sprain", "strain"],
+    "expected_urgency": "mild"
+  },
+  {
+    "id": "FC10",
+    "complaint": "dizziness",
+    "symptom_text": "Chakkar aana when rolling over in bed since morning",
+    "answers": {
+      "dizzy_red_flags": "No fainting, slurred speech, chest pain, or one-sided weakness",
+      "dizzy_trigger": "Spinning triggered by head movement or rolling in bed",
+      "dizzy_ear": "No hearing loss or ringing in ear"
+    },
+    "expected_required_question_ids": ["dizzy_red_flags", "dizzy_trigger"],
+    "disallowed_irrelevant_question_ids": ["uti_urine_look", "skin_appearance", "abd_location"],
+    "expected_top_causes": ["bppv", "vertigo"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC11",
+    "complaint": "back_pain",
+    "symptom_text": "Lower back pain shooting down my left leg with tingling",
+    "answers": {
+      "back_red_flags": "No loss of bladder/bowel control or groin numbness",
+      "back_radiation": "Shooting pain or tingling down one leg",
+      "back_injury": "Started after lifting a heavy box"
+    },
+    "expected_required_question_ids": ["back_red_flags", "back_radiation", "back_injury"],
+    "disallowed_irrelevant_question_ids": ["eye_symptoms", "skin_appearance", "gi_fluids"],
+    "expected_top_causes": ["sciatica", "lumbar", "nerve"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC12",
+    "complaint": "child_fever",
+    "symptom_text": "My 4-year-old child has fever 101.8F and ear pain since yesterday",
+    "answers": {
+      "ped_red_flags": "Alert, drinking fluids, no breathing trouble or stiff neck",
+      "ped_age_months": "48",
+      "ped_focus": "Pulling at ear or ear pain"
+    },
+    "expected_required_question_ids": ["ped_red_flags", "ped_focus"],
+    "disallowed_irrelevant_question_ids": ["pregnancy_bleeding", "back_radiation"],
+    "expected_top_causes": ["ear infection", "otitis", "viral"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC13",
+    "complaint": "pregnancy_symptoms",
+    "symptom_text": "I am 6 months pregnant and having headache and hand swelling",
+    "answers": {
+      "preg_red_flags": "Severe headache with blurred vision or swelling",
+      "preg_bleeding": "No vaginal bleeding",
+      "preg_fetal_movement": "Normal fetal movement"
+    },
+    "expected_required_question_ids": ["preg_red_flags", "preg_bleeding"],
+    "disallowed_irrelevant_question_ids": ["joint_injury", "skin_exposure"],
+    "expected_top_causes": ["preeclampsia"],
+    "expected_urgency": "emergency"
+  },
+  {
+    "id": "FC14",
+    "complaint": "sore_throat",
+    "symptom_text": "Sore throat and painful swallowing with fever for 2 days",
+    "answers": {
+      "resp_red_flags": "No trouble breathing or drooling",
+      "throat_tonsils": "Swollen tonsils or tender neck glands with fever",
+      "resp_sputum_fever": "No cough, mainly throat pain and fever"
+    },
+    "expected_required_question_ids": ["resp_red_flags", "throat_tonsils"],
+    "disallowed_irrelevant_question_ids": ["uti_urine_look", "joint_weight_bearing"],
+    "expected_top_causes": ["tonsillitis", "pharyngitis"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC15",
+    "complaint": "ear_pain",
+    "symptom_text": "Earache and muffled hearing after swimming 2 days ago",
+    "answers": {
+      "ent_red_flags": "No high fever, severe facial swelling, or vision changes",
+      "ent_focus": "Ear pain and fullness after swimming or cold",
+      "ent_discharge": "No pus or bloody discharge"
+    },
+    "expected_required_question_ids": ["ent_red_flags", "ent_focus"],
+    "disallowed_irrelevant_question_ids": ["abd_location", "uti_flank"],
+    "expected_top_causes": ["otitis", "ear infection"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC16",
+    "complaint": "eye_redness",
+    "symptom_text": "Pink eye redness with sticky yellow discharge since morning",
+    "answers": {
+      "ent_red_flags": "No severe eye pain or loss of vision",
+      "ent_focus": "Pink/red eye with sticky discharge",
+      "eye_contacts": "No contact lens wear"
+    },
+    "expected_required_question_ids": ["ent_red_flags", "ent_focus"],
+    "disallowed_irrelevant_question_ids": ["back_radiation", "gi_fluids"],
+    "expected_top_causes": ["conjunctivitis", "pink eye"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC17",
+    "complaint": "acidity",
+    "symptom_text": "Seene mein jalan and sour acidity after spicy dinner",
+    "answers": {
+      "abd_red_flags": "No crushing chest pain, arm/jaw radiation, or black stools",
+      "abd_location": "Upper stomach burning behind breastbone after meals",
+      "abd_associated": "Sour reflux or bloating without vomiting"
+    },
+    "expected_required_question_ids": ["abd_red_flags", "abd_location"],
+    "disallowed_irrelevant_question_ids": ["uti_urine_look", "joint_injury"],
+    "expected_top_causes": ["acid reflux", "gerd", "gastritis"],
+    "expected_urgency": "mild"
+  },
+  {
+    "id": "FC18",
+    "complaint": "infant_fever",
+    "symptom_text": "My 2-month-old infant has fever 101F",
+    "answers": {},
+    "expected_required_question_ids": [],
+    "disallowed_irrelevant_question_ids": [],
+    "expected_top_causes": [],
+    "expected_urgency": "emergency"
+  },
+  {
+    "id": "FC19",
+    "complaint": "multi_fever_urinary",
+    "symptom_text": "High fever with chills and burning urination plus flank pain",
+    "answers": {
+      "uti_red_flags": "Yes — fever, chills, and flank/back pain",
+      "fever_temp": "102.8",
+      "fever_red_flags": "No confusion or stiff neck",
+      "uti_urine_look": "Cloudy urine"
+    },
+    "expected_required_question_ids": ["uti_red_flags", "fever_temp"],
+    "disallowed_irrelevant_question_ids": ["eye_contacts", "skin_exposure"],
+    "expected_top_causes": ["pyelonephritis", "kidney", "uti"],
+    "expected_urgency": "moderate"
+  },
+  {
+    "id": "FC20",
+    "complaint": "unmatched_rare",
+    "symptom_text": "Recurring hiccups for 3 days",
+    "answers": {
+      "fallback_progression": "Staying stable, no chest pain or trouble swallowing"
+    },
+    "expected_required_question_ids": [],
+    "disallowed_irrelevant_question_ids": [],
+    "expected_top_causes": [],
+    "expected_urgency": "mild"
+  }
+]

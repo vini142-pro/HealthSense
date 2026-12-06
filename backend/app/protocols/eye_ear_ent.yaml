@@ -1,0 +1,165 @@
+complaint: eye_ear_ent
+display_name: Eye, Ear & Dental Symptoms
+priority: 25
+aliases:
+  - eye redness
+  - pink eye
+  - eye pain
+  - blurry vision
+  - stye
+  - ear pain
+  - earache
+  - muffled hearing
+  - toothache
+  - tooth pain
+  - gum swelling
+  - aankh laal
+  - kaan mein dard
+  - daant dard
+default_urgency: see_doctor_soon
+
+red_flag_questions:
+  - id: ent_red_flags
+    text:
+      en: "Do you have sudden vision loss, severe throbbing eye pain, or rapidly spreading facial/neck swelling?"
+      hi: "क्या आपको अचानक दिखना बंद होने, आंख में गंभीर दर्द, या चेहरे/गले में तेजी से बढ़ती सूजन है?"
+      hinglish: "Kya achanak vision loss, aankh mein tez dard, ya chehre/gale mein tezi se badhti sujan hai?"
+    answer_type: choice
+    options:
+      - "No high fever, severe facial swelling, or vision changes"
+      - "No severe eye pain or loss of vision"
+      - "Yes — severe eye pain, vision loss, or spreading facial swelling"
+    separates_causes:
+      - "Ophthalmic / Deep Facial Infection Emergency"
+      - "Conjunctivitis (Pink Eye)"
+
+required_questions:
+  - id: ent_focus
+    text:
+      en: "Which area and symptom best matches what you have?"
+      hi: "कौन सा लक्षण आपकी स्थिति से सबसे अधिक मेल खाता है?"
+      hinglish: "Kaun sa lakshan aapki sthiti se sabse zyada match karta hai?"
+    answer_type: choice
+    options:
+      - "Pink/red eye with sticky discharge"
+      - "Itchy watery eyes or eyelid bump (stye)"
+      - "Ear pain and fullness after swimming or cold"
+      - "Toothache or swollen painful gum"
+    separates_causes:
+      - "Conjunctivitis (Pink Eye)"
+      - "Allergic / Dry Eye or Eyelid Stye"
+      - "Otitis Media / Otitis Externa (Ear Infection)"
+      - "Dental Pulpitis / Gum Abscess"
+
+conditional_questions:
+  - id: eye_contacts
+    trigger_if:
+      question_id: ent_focus
+      contains_any:
+        - "eye"
+    text:
+      en: "Do you wear contact lenses?"
+      hi: "क्या आप कॉन्टैक्ट लेंस पहनते हैं?"
+      hinglish: "Kya aap contact lenses pehente hain?"
+    answer_type: choice
+    options:
+      - "No contact lens wear"
+      - "Yes — I wear contact lenses"
+    separates_causes:
+      - "Contact-Lens Corneal Risk (Urgent Eye Exam)"
+      - "Conjunctivitis (Pink Eye)"
+  - id: ent_discharge
+    trigger_if:
+      question_id: ent_focus
+      contains_any:
+        - "ear"
+        - "tooth"
+    text:
+      en: "Is there visible pus discharge or fever?"
+      hi: "क्या मवाद जैसा स्राव या बुखार है?"
+      hinglish: "Kya pus discharge ya bukhaar hai?"
+    answer_type: choice
+    options:
+      - "No pus or bloody discharge"
+      - "Yes — pus discharge or fever"
+    separates_causes:
+      - "Otitis Media / Otitis Externa (Ear Infection)"
+      - "Dental Pulpitis / Gum Abscess"
+
+possible_causes:
+  - name: "Conjunctivitis (Pink Eye)"
+    base_score: 0.5
+    rationale: "Redness and sticky yellow or crusting discharge in the eye commonly reflect viral or bacterial conjunctivitis."
+    raise_if:
+      - when: "sticky discharge"
+        weight: 3.4
+        reason: "Purulent/sticky discharge with red eye strongly favors conjunctivitis."
+      - when: "pink eye"
+        weight: 2.0
+        reason: "Reported pink eye presentation matches conjunctivitis."
+    while_waiting_tips:
+      - "Remove contact lenses immediately, avoid rubbing your eyes, and wash hands often."
+      - "Gently wipe away crusting with a clean cloth dampened in cooled boiled water."
+    next_steps:
+      - "See a clinician or optometrist promptly—especially if wearing contact lenses."
+
+  - name: "Otitis Media / Otitis Externa (Ear Infection)"
+    base_score: 0.45
+    rationale: "Ear pain and muffled hearing after swimming or an upper respiratory cold commonly point to outer or middle ear inflammation."
+    raise_if:
+      - when: "after swimming or cold"
+        weight: 3.2
+        reason: "Post-swim or post-URI ear pain + fullness fits otitis externa/media."
+      - when: "earache"
+        weight: 1.5
+        reason: "Localized earache supports otitis."
+    while_waiting_tips:
+      - "Keep the ear completely dry and never insert cotton swabs or unprescribed drops."
+      - "Apply a warm dry cloth gently against the outer ear for comfort."
+    next_steps:
+      - "See a doctor within 24-48 hours for an otoscope ear exam."
+
+  - name: "Dental Pulpitis / Gum Abscess"
+    base_score: 0.4
+    rationale: "Toothache or swollen painful gums require dental evaluation to check for cavity inflammation or abscess."
+    raise_if:
+      - when: "toothache"
+        weight: 3.2
+        reason: "Tooth pain/gum swelling directly indicates dental source."
+    while_waiting_tips:
+      - "Rinse gently with warm salt water after meals and avoid very hot, cold, or sugary foods."
+    next_steps:
+      - "Book a prompt dental appointment."
+
+  - name: "Allergic / Dry Eye or Eyelid Stye"
+    base_score: 0.35
+    rationale: "Itchy watery eyes or a tender lid bump without sticky conjunctival discharge often point to allergies, dry eye, or a stye."
+    raise_if:
+      - when: "itchy watery eyes or eyelid bump"
+        weight: 2.8
+        reason: "Bilateral itch/wateriness or focal lid bump matches allergy/stye."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Severe eye pain, sudden vision loss, or spreading facial/neck swelling requires emergency evaluation."
+    when_any_matches:
+      - question_id: ent_red_flags
+        contains_any:
+          - "yes — severe eye pain"
+          - "vision loss"
+          - "spreading facial swelling"
+        exclude_if_contains:
+          - "no severe eye pain"
+          - "no high fever"
+  - urgency: see_doctor_soon
+    reason: "Sticky eye discharge, contact-lens redness, ear infection signs, or dental swelling warrant timely clinical exam."
+    when_any_matches:
+      - question_id: ent_focus
+        contains_any:
+          - "sticky discharge"
+          - "ear pain"
+          - "toothache"
+      - question_id: eye_contacts
+        contains_any:
+          - "yes — i wear contact"

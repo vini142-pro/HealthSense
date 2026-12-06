@@ -1,0 +1,124 @@
+complaint: child_fever
+display_name: Pediatric / Child Fever
+priority: 45
+aliases:
+  - child fever
+  - baby fever
+  - infant fever
+  - toddler fever
+  - 4-year-old
+  - 2-month-old
+  - bacche ko bukhaar
+  - बच्चे को बुखार
+default_urgency: see_doctor_soon
+
+red_flag_questions:
+  - id: ped_red_flags
+    text:
+      en: "Is the child unusually drowsy/hard to wake, breathing fast with ribs pulling in, having a seizure, or showing a non-fading purple rash?"
+      hi: "क्या बच्चा बहुत सुस्त है, तेज सांस ले रहा है, झटके आ रहे हैं, या त्वचा पर न मिटने वाले बैंगनी दाने हैं?"
+      hinglish: "Kya baccha bahut sust hai, tez saans le raha hai, jhatke aa rahe hain, ya non-fading rash hai?"
+    answer_type: choice
+    options:
+      - "Alert, drinking fluids, no breathing trouble or stiff neck"
+      - "Yes — hard to wake, fast breathing, seizure, or purple rash"
+    separates_causes:
+      - "Pediatric Emergency (Sepsis / Meningitis / Respiratory Distress)"
+      - "Pediatric Viral Fever"
+
+required_questions:
+  - id: ped_age_months
+    text:
+      en: "How old is the child (in months or years)?"
+      hi: "बच्चे की उम्र कितनी है (महीनों या वर्षों में)?"
+      hinglish: "Bacche ki umar kitni hai (months ya years mein)?"
+    answer_type: number
+    options:
+      - "2"
+      - "12"
+      - "48"
+      - "96"
+    separates_causes:
+      - "Neonatal / Young Infant Fever (<3 months — Urgent ER)"
+      - "Pediatric Viral Fever"
+    inferable_patterns:
+      - "\\b\\d+[- ]?(?:month|months|year|years|yo|yr)\\b"
+  - id: ped_focus
+    text:
+      en: "What local symptoms does the child seem to have?"
+      hi: "बच्चे में कौन से अन्य लक्षण दिख रहे हैं?"
+      hinglish: "Bacche mein aur kaun se lakshan dikh rahe hain?"
+    answer_type: choice
+    options:
+      - "Pulling at ear or ear pain"
+      - "Runny nose, cough, or sore throat"
+      - "Vomiting, loose stools, or poor appetite"
+      - "Fever only without local symptoms"
+    separates_causes:
+      - "Pediatric Ear Infection (Acute Otitis Media)"
+      - "Pediatric Viral URI"
+      - "Pediatric Viral Gastroenteritis"
+
+possible_causes:
+  - name: "Pediatric Ear Infection (Acute Otitis Media)"
+    base_score: 0.45
+    rationale: "Fever in a young child accompanied by ear pulling or ear pain commonly reflects middle ear infection needing a pediatric ear exam."
+    raise_if:
+      - when: "ear pain"
+        weight: 3.0
+        reason: "Otalgia/ear pulling with fever strongly suggests acute otitis media."
+    while_waiting_tips:
+      - "Offer frequent small sips of water, breastmilk/formula, or pediatric ORS and keep the child comfortable in light clothing."
+    next_steps:
+      - "Schedule a prompt pediatrician visit for an ear examination."
+
+  - name: "Pediatric Viral URI / Viral Fever"
+    base_score: 0.65
+    rationale: "Alert children with fever plus runny nose or cough most often have a viral upper respiratory illness, though pediatric review confirms hydration and lungs."
+    raise_if:
+      - when: "runny nose, cough"
+        weight: 2.2
+        reason: "Viral respiratory symptoms explain fever."
+    while_waiting_tips:
+      - "Keep the child hydrated with water/ORS or age-appropriate fluids and dress in a single light layer."
+    next_steps:
+      - "Monitor alertness, wet diapers/urine output, and consult a pediatrician."
+
+  - name: "Neonatal / Young Infant Fever (<3 Months — Urgent ER)"
+    base_score: 0.2
+    rationale: "Any fever in an infant under 3 months old requires immediate emergency pediatric evaluation to rule out serious bacterial infection."
+    # TODO: human clinician review for 3-6 month fever threshold policy
+    raise_if:
+      - when: "2-month-old"
+        weight: 4.5
+        reason: "Age under 3 months with fever is a strict pediatric emergency trigger."
+    while_waiting_tips:
+      - "Take the infant to an emergency pediatric department immediately; do not delay."
+    next_steps:
+      - "Seek immediate emergency room care."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Lethargy, respiratory distress, seizure, non-blanching rash, or fever in an infant <3 months requires emergency care."
+    when_any_matches:
+      - question_id: ped_red_flags
+        contains_any:
+          - "yes — hard to wake"
+          - "fast breathing"
+          - "seizure"
+          - "purple rash"
+        exclude_if_contains:
+          - "alert, drinking fluids"
+      - question_id: ped_age_months
+        contains_any:
+          - "1"
+          - "2"
+  - urgency: see_doctor_soon
+    reason: "Fever in young children with ear pain or ongoing symptoms warrants pediatric evaluation."
+    when_any_matches:
+      - contains_any:
+          - "ear"
+          - "48"
+          - "runny nose"
+          - "vomiting"

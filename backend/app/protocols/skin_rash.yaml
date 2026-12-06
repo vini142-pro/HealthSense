@@ -1,0 +1,138 @@
+complaint: skin_rash
+display_name: Skin Rash, Itching & Blisters
+priority: 24
+aliases:
+  - skin rash
+  - rash
+  - hives
+  - itching
+  - blisters
+  - shingles
+  - ringworm
+  - daane
+  - khujli
+  - chhale
+  - daad
+  - खुजली
+default_urgency: self_care
+
+red_flag_questions:
+  - id: skin_red_flags
+    text:
+      en: "Do you have swollen lips/tongue/throat, trouble breathing, fever with peeling skin, or blisters near your eye?"
+      hi: "क्या आपके होंठ/जीभ/गले में सूजन, सांस लेने में दिक्कत, बुखार के साथ त्वचा छिलना, या आंख के पास छाले हैं?"
+      hinglish: "Kya honth/jeebh/gale mein sujan, saans lene mein dikkat, ya aankh ke paas chhale hain?"
+    answer_type: choice
+    options:
+      - "No lip/throat swelling, trouble breathing, or eye involvement"
+      - "Yes — lip/throat swelling, trouble breathing, or blisters near eye"
+    separates_causes:
+      - "Anaphylaxis / Ophthalmic Zoster Emergency"
+      - "Contact Dermatitis / Eczema"
+
+required_questions:
+  - id: skin_appearance
+    text:
+      en: "What does the rash look and feel like?"
+      hi: "त्वचा पर दाने या निशान कैसे दिखते हैं?"
+      hinglish: "Skin par daane ya rash kaisa dikh raha hai?"
+    answer_type: choice
+    options:
+      - "Red itchy dry patch in one area"
+      - "Raised itchy welts (hives) that shift around"
+      - "Circular scaly ring patch with raised edge"
+      - "Painful clustered blisters along one side of the body"
+    separates_causes:
+      - "Contact Dermatitis / Eczema"
+      - "Urticaria (Hives)"
+      - "Tinea (Ringworm Fungal Infection)"
+      - "Herpes Zoster (Shingles)"
+  - id: skin_exposure
+    text:
+      en: "Did you recently start a new soap, detergent, cosmetic, or eat an unusual food?"
+      hi: "क्या आपने हाल ही में नया साबुन, डिटर्जेंट, क्रीम या कोई नया खाना शुरू किया है?"
+      hinglish: "Kya haal hi mein naya soap, detergent, cream ya koi alag food try kiya hai?"
+    answer_type: choice
+    options:
+      - "Yes — likely new soap, detergent, or food exposure"
+      - "No new soap or food trigger"
+      - "Not sure"
+    separates_causes:
+      - "Contact Dermatitis / Eczema"
+      - "Urticaria (Hives)"
+      - "Herpes Zoster (Shingles)"
+
+possible_causes:
+  - name: "Herpes Zoster (Shingles)"
+    base_score: 0.25
+    rationale: "Painful or burning clustered blisters following a single-sided band strongly suggest shingles, which benefits from early clinician care."
+    raise_if:
+      - when: "clustered blisters along one side"
+        weight: 3.6
+        reason: "Unilateral dermatomal clustered blisters are hallmark for shingles."
+      - when: "blistering rash"
+        weight: 1.5
+        reason: "Blistering pattern supports herpes zoster differential."
+    while_waiting_tips:
+      - "Keep the rash clean, dry, and loosely covered; use a cool damp cloth for soothing comfort."
+      - "Avoid close contact with newborns, pregnant individuals, or anyone with weak immunity."
+    next_steps:
+      - "See a doctor promptly—ideally within 48-72 hours of rash onset."
+
+  - name: "Contact Dermatitis / Eczema"
+    base_score: 0.65
+    rationale: "Localized red, itchy, or dry patches following new soaps, detergents, or fabrics commonly indicate contact dermatitis or eczema."
+    raise_if:
+      - when: "red itchy dry patch"
+        weight: 2.4
+        reason: "Localized dry/itchy patch matches contact dermatitis/eczema."
+      - when: "new soap, detergent, or food"
+        weight: 1.8
+        reason: "Recent contactant exposure supports contact dermatitis."
+    while_waiting_tips:
+      - "Wash gently with cool or lukewarm water, pat dry, and pause any new soaps or lotions."
+      - "Wear soft breathable cotton and avoid scratching."
+    next_steps:
+      - "Consult a clinician if the rash spreads, oozes, or persists beyond a week."
+
+  - name: "Urticaria (Hives)"
+    base_score: 0.35
+    rationale: "Shifting raised itchy welts reflect urticaria (hives), commonly linked to foods, stress, or mild allergy."
+    raise_if:
+      - when: "raised itchy welts"
+        weight: 3.0
+        reason: "Migrating wheals are classic for urticaria."
+    while_waiting_tips:
+      - "Keep cool with a cool damp cloth and wear loose cotton clothing."
+    next_steps:
+      - "Seek immediate emergency care if lip/tongue swelling or breathing trouble occurs."
+
+  - name: "Tinea (Ringworm Fungal Infection)"
+    base_score: 0.35
+    rationale: "Circular scaly patches with a raised active border commonly represent superficial fungal skin infection."
+    raise_if:
+      - when: "circular scaly ring"
+        weight: 3.2
+        reason: "Annular scaly ring border strongly suggests tinea."
+    while_waiting_tips:
+      - "Keep skin clean and thoroughly dry; avoid sharing towels or tight damp clothes."
+    next_steps:
+      - "Ask a doctor or pharmacist for appropriate targeted skin evaluation."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Lip/throat swelling, trouble breathing, or ophthalmic blisters require emergency care."
+    when_any_matches:
+      - question_id: skin_red_flags
+        contains_any:
+          - "yes — lip/throat swelling"
+          - "blisters near eye"
+        exclude_if_contains:
+          - "no lip/throat swelling"
+  - urgency: see_doctor_soon
+    reason: "Painful one-sided blistering rash (possible shingles) warrants prompt clinician evaluation within 72 hours."
+    when_any_matches:
+      - question_id: skin_appearance
+        contains_any:
+          - "clustered blisters"

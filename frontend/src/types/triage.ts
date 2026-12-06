@@ -28,15 +28,18 @@ export interface FollowUpQuestion {
   id: string;
   question: string;
   field: string;
-  input_type: 'choice' | 'text' | 'number' | 'boolean';
+  input_type: 'choice' | 'text' | 'number' | 'boolean' | 'yes_no' | 'free_text';
   options: string[];
   required: boolean;
+  separates_causes?: string[];
+  is_red_flag?: boolean;
 }
 
 export interface PossibleExplanation {
   name: string;
   likelihood: LikelihoodLevel;
   rationale: string;
+  influencing_answers?: string[];
 }
 
 export interface CitationChunk {
@@ -72,12 +75,240 @@ export interface CheckInItem {
 
 export interface FamilyProfile {
   id: string;
+  owner_user_id?: string | null;
   label: string;
   relationship_type: 'self' | 'child' | 'parent' | 'partner' | 'other';
   age: number | null;
   existing_conditions: string[];
   allergies: string[];
+  has_medical_profile?: boolean;
   created_at?: string;
+}
+
+export interface UserAccount {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  full_name: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  user: UserAccount;
+}
+
+export interface OtpRequestResponse {
+  challenge_id: string;
+  target: string;
+  provider: string;
+  expires_in_seconds: number;
+  dev_otp_hint?: string | null;
+}
+
+export interface MedicalProfile {
+  profile_id: string;
+  blood_group: string | null;
+  allergies: string[];
+  chronic_conditions: string[];
+  current_medicines: string[];
+  past_surgeries: string[];
+  emergency_notes: string | null;
+  medicines_notice: string;
+  encrypted_at_rest: boolean;
+  updated_at?: string | null;
+}
+
+export interface EmergencyContact {
+  id: string;
+  profile_id: string | null;
+  name: string;
+  relation: string;
+  phone_e164: string;
+  priority_order: number;
+  preferred_channel: 'call' | 'sms' | 'whatsapp';
+  created_at: string;
+}
+
+export interface ConsentRecord {
+  id: number;
+  consent_type: 'medical_data_storage' | 'emergency_contact_sharing' | 'privacy_policy';
+  granted: boolean;
+  policy_version: string;
+  profile_id: string | null;
+  granted_at: string;
+}
+
+export interface AuditLogItem {
+  id: number;
+  actor_user_id: string | null;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  ip_hash: string | null;
+  created_at: string;
+}
+
+export interface NotifiedContactItem {
+  contact_id: string;
+  name: string;
+  relation: string;
+  channel: string;
+  status: string;
+  provider: string;
+  detail: string;
+  preview_message: string;
+}
+
+export interface NearbyHospitalItem {
+  name: string;
+  address: string;
+  phone: string;
+  distance_km: number;
+  directions_url: string;
+  has_emergency: boolean;
+  source: string;
+  is_demo: boolean;
+}
+
+export interface EmergencyTriggerResponse {
+  event_id: string;
+  region: string;
+  primary_number: string;
+  ambulance_number: string;
+  contacts_notified: NotifiedContactItem[];
+  hospitals: NearbyHospitalItem[];
+  rate_limited: boolean;
+  cooldown_seconds_remaining: number;
+}
+
+export interface AmbulanceDispatchResponse {
+  dispatch_id: string;
+  is_demo: boolean;
+  demo_badge: string;
+  eta_minutes: number;
+  vehicle_label: string;
+  status: string;
+  status_updates: string[];
+  emergency_call_number: string;
+}
+
+export interface DoctorSlotItem {
+  id: string;
+  slot_start: string;
+  slot_end: string;
+  is_booked: boolean;
+}
+
+export interface DoctorListItem {
+  id: string;
+  name: string;
+  specialization: string;
+  languages: string[];
+  fee_inr: number;
+  clinic_name: string;
+  city: string;
+  pincode: string;
+  address: string;
+  lat: number;
+  lng: number;
+  rating: number | null;
+  is_demo: boolean;
+  distance_km: number | null;
+  available_today: boolean;
+  next_available_slot: string | null;
+  slots: DoctorSlotItem[];
+}
+
+export interface DoctorDirectoryResponse {
+  recommended_specialties: string[];
+  urgent_er_first: boolean;
+  urgent_er_notice: string | null;
+  er_hospitals: NearbyHospitalItem[];
+  doctors: DoctorListItem[];
+  nearby_clinics: NearbyHospitalItem[];
+  nearby_clinics_label: string;
+}
+
+export interface AppointmentItem {
+  id: string;
+  doctor_id: string;
+  doctor_name: string;
+  doctor_specialization: string;
+  clinic_name: string;
+  is_demo_doctor: boolean;
+  slot_id: string;
+  slot_start: string;
+  slot_end: string;
+  patient_name: string;
+  status: string;
+  share_triage_summary: boolean;
+  share_medical_profile: boolean;
+  confirmation_channel: string;
+  confirmation_detail: string;
+  reminder_24h_status: string;
+  reminder_2h_status: string;
+  what_to_carry_checklist: string[];
+  suggested_questions: string[];
+  triage_summary_attached: boolean;
+  medical_profile_attached: boolean;
+  created_at: string;
+}
+
+export interface DoctorDashboardAppointment {
+  id: string;
+  slot_start: string;
+  slot_end: string;
+  patient_name: string;
+  status: string;
+  triage_summary_snapshot: Record<string, unknown> | null;
+  medical_profile_snapshot: Record<string, unknown> | null;
+  consent_note: string;
+}
+
+export interface DoctorAuthResponse {
+  access_token: string;
+  token_type: string;
+  doctor: DoctorListItem;
+}
+
+export type AvatarState = 'idle' | 'listening' | 'thinking' | 'speaking';
+
+export interface VoiceChatResponse {
+  conversation_id: string;
+  assistant_name: string;
+  avatar_provider: string;
+  language: 'hi' | 'hinglish' | 'en';
+  tts_locale: string;
+  intent: string;
+  action: string;
+  reply_text: string;
+  disclaimer: string;
+  is_emergency: boolean;
+  red_flag: RedFlagResult | null;
+  follow_up_question: FollowUpQuestion | null;
+  triage_result: TriageResult | null;
+  doctor_suggestion: {
+    doctor_id: string;
+    doctor_name: string;
+    specialization: string;
+    clinic_name: string;
+    fee_inr: number;
+    slot_id: string;
+    slot_start: string;
+    slot_label: string;
+  } | null;
+  appointment: Record<string, unknown> | null;
+  checklist: string[];
+  contacts: Array<{
+    id: string;
+    name: string;
+    relation: string;
+    phone_e164: string;
+  }>;
+  suggested_replies: string[];
 }
 
 export interface EphemeralContext {
@@ -155,6 +386,8 @@ export interface TriageResult {
   while_waiting_guidance?: string[];
   seek_urgent_care_if: string[];
   missing_info: string[];
+  what_i_still_dont_know?: string[];
+  matched_protocols?: string[];
   key_factors: string[];
   citations?: CitationChunk[];
   evidence_strength?: EvidenceStrength;

@@ -1,0 +1,107 @@
+complaint: pregnancy_symptoms
+display_name: Pregnancy-Related Symptoms
+priority: 50
+aliases:
+  - pregnant
+  - pregnancy
+  - months pregnant
+  - weeks pregnant
+  - morning sickness
+  - garbhavastha
+default_urgency: see_doctor_soon
+
+red_flag_questions:
+  - id: preg_red_flags
+    text:
+      en: "Are you having severe headache with blurred vision/flashing lights, sudden face/hand swelling, or severe upper belly pain?"
+      hi: "क्या आपको तेज सिर दर्द के साथ धुंधला दिखना, चेहरे/हाथों में अचानक सूजन, या पेट के ऊपरी हिस्से में तेज दर्द है?"
+      hinglish: "Kya tez sir dard ke saath blurred vision, chehre/haath mein sujan, ya pet mein tez dard hai?"
+    answer_type: choice
+    options:
+      - "No severe headache, blurred vision, or sudden swelling"
+      - "Severe headache with blurred vision or swelling"
+    separates_causes:
+      - "Preeclampsia Warning (Urgent Obstetric Emergency)"
+      - "Gestational Nausea / Common Pregnancy Discomfort"
+
+required_questions:
+  - id: preg_bleeding
+    text:
+      en: "Are you experiencing any vaginal bleeding, fluid leakage, or strong rhythmic cramping?"
+      hi: "क्या आपको योनि से रक्तस्राव, पानी जैसा रिसाव, या तेज ऐंठन हो रही है?"
+      hinglish: "Kya bleeding, fluid leakage, ya tez abdominal cramps ho rahe hain?"
+    answer_type: choice
+    options:
+      - "No vaginal bleeding"
+      - "Yes — vaginal bleeding, fluid leak, or severe cramping"
+    separates_causes:
+      - "Obstetric Bleeding / Preterm Warning (Urgent)"
+      - "Gestational Nausea / Common Pregnancy Discomfort"
+  - id: preg_fetal_movement
+    text:
+      en: "If past 20 weeks, have you noticed reduced baby movement?"
+      hi: "यदि गर्भावस्था 20 सप्ताह से अधिक है, तो क्या बच्चे की हलचल कम महसूस हो रही है?"
+      hinglish: "Agar 20 weeks se zyada hai, toh kya baby ki movement kam lag rahi hai?"
+    answer_type: choice
+    options:
+      - "Normal fetal movement"
+      - "Earlier than 20 weeks / Not applicable"
+      - "Reduced or absent fetal movement"
+    separates_causes:
+      - "Reduced Fetal Movement (Urgent Obstetric Review)"
+      - "Gestational Nausea / Common Pregnancy Discomfort"
+
+possible_causes:
+  - name: "Preeclampsia Warning (Urgent Obstetric Evaluation)"
+    base_score: 0.4
+    rationale: "Headache with blurred vision or sudden swelling during pregnancy—especially after 20 weeks—requires immediate blood pressure and obstetric evaluation for preeclampsia."
+    raise_if:
+      - when: "blurred vision"
+        weight: 4.0
+        reason: "Visual disturbance + headache in pregnancy is a classic preeclampsia red flag."
+      - when: "swelling"
+        weight: 2.0
+        reason: "Facial/hand edema raises preeclampsia concern."
+    while_waiting_tips:
+      - "Rest quietly on your left side and go immediately to obstetric emergency care / labor & delivery triage."
+    next_steps:
+      - "Seek emergency obstetric care immediately for blood pressure and urine protein checks."
+
+  - name: "Gestational Nausea / Common Pregnancy Discomfort"
+    base_score: 0.6
+    rationale: "Mild nausea, fatigue, or mild tension discomfort without warning signs may reflect normal pregnancy changes, though obstetric confirmation is recommended."
+    lower_if:
+      - when: "blurred vision"
+        weight: 3.0
+        reason: "Visual changes exclude benign pregnancy nausea."
+    while_waiting_tips:
+      - "Rest on your side, sip plain water steadily, and eat small bland snacks."
+    next_steps:
+      - "Update your OB-GYN or midwife on any new symptoms."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Headache with blurred vision, vaginal bleeding, or reduced fetal movement in pregnancy requires immediate emergency obstetric evaluation."
+    when_any_matches:
+      - question_id: preg_red_flags
+        contains_any:
+          - "severe headache with blurred vision"
+        exclude_if_contains:
+          - "no severe headache"
+      - question_id: preg_bleeding
+        contains_any:
+          - "yes — vaginal bleeding"
+        exclude_if_contains:
+          - "no vaginal bleeding"
+      - question_id: preg_fetal_movement
+        contains_any:
+          - "reduced or absent"
+      - contains_any:
+          - "blurred vision"
+  - urgency: see_doctor_soon
+    reason: "New symptoms during pregnancy should be reviewed promptly by an obstetric clinician."
+    when_any_matches:
+      - contains_any:
+          - "normal fetal"
+          - "earlier than"

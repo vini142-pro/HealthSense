@@ -16,7 +16,12 @@ const OFFLINE_RED_FLAG_RULES: OfflineRule[] = [
     category: 'cardiac',
     description: 'Chest pain, pressure, tightness, or pain radiating to arm/jaw',
     action: 'Call emergency services immediately and rest while waiting for help.',
-    patterns: [/\bchest pain\b/i, /\bchest tightness\b/i, /\bseene mein dard\b/i, /\bchhati mein dard\b/i],
+    patterns: [
+      /\bchest pain\b/i,
+      /\bchest tightness\b/i,
+      /\bseene mein (?:[a-z]+ ){0,2}dard\b/i,
+      /\bchhati mein (?:[a-z]+ ){0,2}dard\b/i,
+    ],
   },
   {
     rule_id: 'RF_SEVERE_BREATHING',

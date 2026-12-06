@@ -1,9 +1,12 @@
 {
-  "name": "HealthSense — AI Health Triage Assistant",
+  "name": "HealthSense — AI Health Triage & Sehat Saathi",
   "short_name": "HealthSense",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "en-IN",
+  "categories": ["health", "medical"],
   "background_color": "#f8fafc",
   "theme_color": "#0d9488",
-  "description": "Safety-first symptom understanding assistant with offline-lite emergency red-flag screening."
+  "description": "Safety-first multilingual symptom understanding, emergency mode, nearby doctor booking, and Sehat Saathi voice assistant."
 }

@@ -89,16 +89,17 @@ def test_privacy_mode_writes_zero_rows_and_exports_stateless_pdf(
     session_id = start_body["session_id"]
     assert session_id.startswith("priv-")
 
+    answers = {
+        q["id"]: q["options"][0]
+        for q in start_body["follow_up_questions"]
+        if q.get("options")
+    }
     ans_res = client.post(
         "/api/triage/answer",
         headers=headers,
         json={
             "session_id": session_id,
-            "answers": {
-                "age_group": "Teen / Adult (13-64 years)",
-                "temperature": "No fever (normal)",
-                "breathing": "No, breathing normally",
-            },
+            "answers": answers,
             "ephemeral_context": {
                 "initial_text": "Mild headache and sore throat for 2 days",
                 "extracted_symptoms": start_body["extracted_symptoms"],
@@ -107,7 +108,27 @@ def test_privacy_mode_writes_zero_rows_and_exports_stateless_pdf(
         },
     )
     assert ans_res.status_code == 200
-    result = ans_res.json()["result"]
+    body = ans_res.json()
+    while body["status"] == "needs_followup":
+        for q in body["follow_up_questions"]:
+            answers[q["id"]] = q["options"][0] if q.get("options") else "No"
+        ans_res = client.post(
+            "/api/triage/answer",
+            headers=headers,
+            json={
+                "session_id": session_id,
+                "answers": answers,
+                "ephemeral_context": {
+                    "initial_text": "Mild headache and sore throat for 2 days",
+                    "extracted_symptoms": start_body["extracted_symptoms"],
+                    "emergency_number": "112 / 911",
+                },
+            },
+        )
+        assert ans_res.status_code == 200
+        body = ans_res.json()
+
+    result = body["result"]
     assert result["session_id"] == session_id
 
     # Verify zero rows persisted in DB

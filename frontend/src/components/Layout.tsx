@@ -1,6 +1,20 @@
 import type { ReactNode } from 'react';
-import { BarChart3, HeartPulse, Lock, Moon, PhoneCall, Sun, Users, WifiOff } from 'lucide-react';
-import type { FamilyProfile } from '../types/triage';
+import {
+  BarChart3,
+  HeartPulse,
+  Lock,
+  LogOut,
+  Mic,
+  Moon,
+  PhoneCall,
+  Shield,
+  Stethoscope,
+  Sun,
+  UserCheck,
+  Users,
+  WifiOff,
+} from 'lucide-react';
+import type { FamilyProfile, UserAccount } from '../types/triage';
 
 interface LayoutProps {
   children: ReactNode;
@@ -11,6 +25,13 @@ interface LayoutProps {
   isOffline: boolean;
   emergencyNumber: string;
   onChangeEmergencyNumber: (value: string) => void;
+  currentUser?: UserAccount | null;
+  onOpenAuth?: () => void;
+  onLogout?: () => void;
+  onOpenPrivacyCenter?: () => void;
+  onOpenDoctors?: () => void;
+  onOpenDoctorPortal?: () => void;
+  onOpenVoiceAssistant?: () => void;
   selectedProfile: FamilyProfile | null;
   onOpenProfiles: () => void;
   onOpenEvals: () => void;
@@ -34,6 +55,13 @@ export function Layout({
   isOffline,
   emergencyNumber,
   onChangeEmergencyNumber,
+  currentUser,
+  onOpenAuth,
+  onLogout,
+  onOpenPrivacyCenter,
+  onOpenDoctors,
+  onOpenDoctorPortal,
+  onOpenVoiceAssistant,
   selectedProfile,
   onOpenProfiles,
   onOpenEvals,
@@ -89,6 +117,83 @@ export function Layout({
                 {selectedProfile ? selectedProfile.label : 'Profiles'}
               </span>
             </button>
+
+            {onOpenVoiceAssistant && (
+              <button
+                type="button"
+                onClick={onOpenVoiceAssistant}
+                aria-label="Talk to Sehat Saathi voice assistant"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-200"
+              >
+                <Mic className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
+                <span className="hidden sm:inline">Sehat Saathi</span>
+              </button>
+            )}
+
+            {onOpenDoctors && (
+              <button
+                type="button"
+                onClick={onOpenDoctors}
+                aria-label="Find doctors and book appointments"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Stethoscope className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
+                <span className="hidden sm:inline">Doctors</span>
+              </button>
+            )}
+
+            {onOpenDoctorPortal && (
+              <button
+                type="button"
+                onClick={onOpenDoctorPortal}
+                aria-label="Open doctor dashboard"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <span className="hidden lg:inline">Doctor Portal</span>
+                <span className="lg:hidden">MD</span>
+              </button>
+            )}
+
+            {onOpenPrivacyCenter && (
+              <button
+                type="button"
+                onClick={onOpenPrivacyCenter}
+                aria-label="Privacy policy and DPDP controls"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Shield className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                <span className="hidden lg:inline">DPDP Policy</span>
+              </button>
+            )}
+
+            {onOpenAuth && (
+              currentUser ? (
+                <div className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-900 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200">
+                  <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline max-w-[90px] truncate">{currentUser.full_name}</span>
+                  {onLogout && (
+                    <button
+                      type="button"
+                      onClick={onLogout}
+                      aria-label="Sign out"
+                      className="ml-1 rounded p-0.5 text-teal-700 hover:bg-teal-100 dark:text-teal-300 dark:hover:bg-teal-900"
+                    >
+                      <LogOut className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  aria-label="Sign in or create account"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-600 bg-teal-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-700"
+                >
+                  <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Sign In</span>
+                </button>
+              )
+            )}
 
             <button
               type="button"

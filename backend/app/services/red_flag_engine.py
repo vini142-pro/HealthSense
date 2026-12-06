@@ -45,11 +45,11 @@ class RedFlagEngine:
 
     @staticmethod
     def _is_negated(text: str, match_start: int) -> bool:
-        """Check whether a matched phrase is directly negated in the preceding window."""
-        window = text[max(0, match_start - 24) : match_start].lower()
-        # Strip trailing punctuation/spaces up to the previous clause boundary
-        clause = re.split(r"[.,;!?]", window)[-1]
-        return any(clause.endswith(prefix) or f" {prefix}" in clause for prefix in NEGATION_PREFIXES)
+        """Check whether a matched phrase sits inside a negated clause/list."""
+        window = text[max(0, match_start - 90) : match_start].lower()
+        # Split only on sentence boundaries so negated lists ("No blood, fainting, or rigid belly") stay negated
+        clause = re.split(r"[.;!?]", window)[-1]
+        return any(clause.startswith(prefix) or f" {prefix}" in clause for prefix in NEGATION_PREFIXES)
 
     def check(
         self,

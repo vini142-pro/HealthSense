@@ -1,0 +1,237 @@
+complaint: fever
+display_name: Fever (Adult / General)
+priority: 30
+aliases:
+  - fever
+  - high fever
+  - mild fever
+  - temperature
+  - chills
+  - bukhaar
+  - bukhar
+  - tez bukhar
+  - tej bukhaar
+  - thand lagna
+  - बुखार
+  - तेज बुखार
+default_urgency: self_care
+
+red_flag_questions:
+  - id: fever_red_flags
+    text:
+      en: "Do you have a stiff neck, sudden confusion, trouble breathing, or a severe headache with light sensitivity?"
+      hi: "क्या आपको गर्दन में अकड़न, अचानक भ्रम, सांस लेने में दिक्कत, या तेज सिर दर्द है?"
+      hinglish: "Kya aapko gardan mein akdan, confusion, saans lene mein dikkat, ya tez sir dard hai?"
+    answer_type: choice
+    options:
+      - "No neck stiffness, confusion, or severe headache"
+      - "Yes — stiff neck, confusion, or trouble breathing"
+    separates_causes:
+      - "Meningeal / Severe Systemic Emergency"
+      - "Seasonal Influenza / Viral Fever"
+
+required_questions:
+  - id: fever_temp
+    text:
+      en: "What is your highest measured body temperature in °F (or type 'unknown')?"
+      hi: "आपका सबसे अधिक बुखार कितना (°F में) रहा है?"
+      hinglish: "Aapka sabse zyada bukhaar kitna (°F mein) measure hua hai?"
+    answer_type: number
+    options:
+      - "99.5"
+      - "101.0"
+      - "102.5"
+      - "103.5"
+      - "Not measured"
+    separates_causes:
+      - "Mild Viral Upper Respiratory Infection"
+      - "Seasonal Influenza / Viral Fever"
+      - "Malaria"
+      - "Dengue Fever"
+  - id: fever_associated
+    text:
+      en: "Which other symptoms occur along with the fever?"
+      hi: "बुखार के साथ कौन से अन्य लक्षण हैं?"
+      hinglish: "Bukhaar ke saath aur kaun se lakshan hain?"
+    answer_type: choice
+    options:
+      - "Cyclic chills and sweating episodes"
+      - "Severe joint/body aches or pain behind the eyes"
+      - "Cough, sore throat, or runny nose"
+      - "Abdominal pain, loss of appetite, and weakness"
+      - "Mild tiredness only"
+    separates_causes:
+      - "Malaria"
+      - "Dengue Fever"
+      - "Seasonal Influenza / Viral Fever"
+      - "Typhoid / Enteric Fever"
+  - id: fever_duration
+    text:
+      en: "How many days has the fever lasted?"
+      hi: "बुखार कितने दिनों से है?"
+      hinglish: "Bukhaar kitne dino se hai?"
+    answer_type: choice
+    options:
+      - "Less than 24 hours"
+      - "1 to 3 days"
+      - "4 to 7 days"
+      - "More than 1 week"
+    separates_causes:
+      - "Mild Viral Upper Respiratory Infection"
+      - "Typhoid / Enteric Fever"
+    inferable_patterns:
+      - "\\b\\d+\\s*(?:hour|hours|day|days|week|weeks)\\b"
+      - "\\bsince morning\\b"
+
+conditional_questions:
+  - id: fever_rash_bleed
+    trigger_if:
+      question_id: fever_associated
+      contains_any:
+        - "joint"
+        - "behind the eyes"
+        - "chills"
+        - "abdominal"
+    text:
+      en: "Have you noticed a spotty skin rash, bleeding gums, or nosebleeds?"
+      hi: "क्या आपको त्वचा पर दाने या मसूड़ों/नाक से खून आने की समस्या है?"
+      hinglish: "Kya skin par daane ya masoodon/naak se khoon aane jaisa kuch hua hai?"
+    answer_type: choice
+    options:
+      - "No rash or bleeding"
+      - "Mild spotty skin rash only"
+      - "Yes — bleeding gums, nosebleed, or persistent vomiting"
+    separates_causes:
+      - "Dengue Fever"
+      - "Malaria"
+
+possible_causes:
+  - name: "Seasonal Influenza / Viral Fever"
+    base_score: 0.7
+    rationale: "Fever accompanied by body aches, cough, or mild fatigue commonly reflects a viral illness such as seasonal influenza."
+    raise_if:
+      - when: "cough, sore throat, or runny nose"
+        weight: 1.8
+        reason: "Respiratory symptoms alongside fever point toward viral URI/flu."
+      - when: "body aches"
+        weight: 1.2
+        reason: "Myalgia commonly accompanies viral fever."
+    lower_if:
+      - when: "cyclic chills"
+        weight: 0.6
+        reason: "Periodic paroxysmal chills favor vector-borne differentials."
+    while_waiting_tips:
+      - "Drink plenty of plain water, clear soups, or oral rehydration solution (ORS) to replace fluid lost from fever."
+      - "Wear light breathable cotton clothing in a comfortable room and use a lukewarm damp cloth on your forehead."
+    next_steps:
+      - "Monitor temperature every 6-8 hours and rest adequately."
+      - "See a doctor if fever exceeds 102°F (38.9°C) or lasts more than 3 days."
+
+  - name: "Malaria"
+    base_score: 0.3
+    rationale: "High fever with cyclic chills/rigors and sweating episodes requires blood smear or rapid antigen testing to rule out malaria."
+    raise_if:
+      - when: "cyclic chills"
+        weight: 3.0
+        reason: "Cyclic chills and sweating episodes strongly raise malaria probability."
+      - when: "chills"
+        weight: 1.4
+        reason: "Reported chills raise suspicion for febrile parasitic or acute bacterial infection."
+    lower_if:
+      - when: "mild tiredness only"
+        weight: 0.8
+        reason: "Absence of chills/rigors lowers likelihood."
+    while_waiting_tips:
+      - "Sip oral rehydration solution (ORS) or clean water steadily between chill episodes."
+      - "Use a light cover during chills and remove excess layers once sweating begins."
+    next_steps:
+      - "Schedule a prompt doctor visit for a malaria blood test and complete blood count."
+
+  - name: "Dengue Fever"
+    base_score: 0.3
+    rationale: "High fever with severe joint/bone pain, retro-orbital headache, or spotty rash warrants prompt platelet/CBC evaluation."
+    raise_if:
+      - when: "behind the eyes"
+        weight: 2.8
+        reason: "Severe joint/body aches with retro-orbital pain are classic dengue indicators."
+      - when: "spotty skin rash"
+        weight: 2.0
+        reason: "Febrile maculopapular rash supports dengue differential."
+    lower_if:
+      - when: "no rash or bleeding"
+        weight: 0.4
+        reason: "No hemorrhagic or rash signs reported yet."
+    while_waiting_tips:
+      - "Focus on steady hydration with ORS, plain water, or coconut water throughout the day."
+      - "Avoid self-medicating without clinician guidance; seek immediate care if bleeding or persistent vomiting appears."
+    next_steps:
+      - "Book same-day blood testing (CBC/platelets and dengue antigen) with a clinician."
+
+  - name: "Typhoid / Enteric Fever"
+    base_score: 0.25
+    rationale: "Persistent fever over several days with abdominal discomfort, loss of appetite, and weakness requires clinical evaluation."
+    raise_if:
+      - when: "abdominal pain, loss of appetite"
+        weight: 2.6
+        reason: "GI discomfort paired with prolonged fever points toward enteric fever."
+      - when: "4 to 7 days"
+        weight: 1.6
+        reason: "Longer fever duration increases enteric differential."
+    while_waiting_tips:
+      - "Drink only clean boiled or sealed water and eat light soft foods such as rice porridge or clear soup."
+    next_steps:
+      - "Consult a doctor for physical examination and enteric blood/stool testing."
+
+  - name: "Mild Viral Upper Respiratory Infection"
+    base_score: 0.5
+    rationale: "Low-grade fever below 100.5°F with short duration often reflects a mild self-limited viral cold."
+    raise_if:
+      - when: "99.5"
+        weight: 1.5
+        reason: "Low-grade measured temperature suggests mild viral course."
+    lower_if:
+      - when: "102"
+        weight: 2.0
+        reason: "High fever lowers mild cold likelihood."
+      - when: "103"
+        weight: 2.5
+        reason: "Very high fever lowers mild cold likelihood."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Fever with stiff neck, confusion, trouble breathing, or mucosal bleeding requires immediate emergency care."
+    when_any_matches:
+      - question_id: fever_red_flags
+        contains_any:
+          - "yes — stiff neck"
+          - "confusion"
+          - "trouble breathing"
+        exclude_if_contains:
+          - "no neck stiffness"
+      - question_id: fever_rash_bleed
+        contains_any:
+          - "bleeding gums"
+          - "nosebleed"
+          - "persistent vomiting"
+        exclude_if_contains:
+          - "no rash or bleeding"
+  - urgency: see_doctor_soon
+    reason: "High fever (>=101°F), cyclic chills, prolonged fever (>=4 days), or retro-orbital pain requires prompt clinician testing."
+    # TODO: human clinician review for exact temperature cutoff across adult risk groups
+    when_any_matches:
+      - question_id: fever_temp
+        contains_any:
+          - "101"
+          - "102"
+          - "103"
+          - "104"
+      - question_id: fever_associated
+        contains_any:
+          - "cyclic chills"
+          - "behind the eyes"
+          - "abdominal pain"
+      - question_id: fever_duration
+        contains_any:
+          - "4 to 7 days"
+          - "more than 1 week"

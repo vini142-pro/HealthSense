@@ -4,11 +4,12 @@ import logging
 import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db.database import get_db
-from app.db.models import FamilyProfile, TriageSession
+from app.db.models import FamilyProfile, MedicalProfile, TriageSession, User
 from app.models.schemas import (
     MANDATORY_DISCLAIMER,
     ExtractedSymptoms,
@@ -18,12 +19,14 @@ from app.models.schemas import (
     TriageStartRequest,
     TriageStartResponse,
 )
+from app.services.encryption import decrypt_json_list
 from app.services.explainer import TriageExplainer
 from app.services.followup_agent import FollowUpAgent
 from app.services.normalizer import normalize_with_mappings
 from app.services.rag_retriever import RagRetriever
 from app.services.reasoning import TriageReasoningService
 from app.services.red_flag_engine import get_red_flag_engine
+from app.services.security import get_optional_user
 from app.services.symptom_extractor import SymptomExtractor
 from app.utils.logging import get_logger, log_event
 from app.utils.rate_limit import enforce_rate_limit
@@ -45,6 +48,7 @@ def _is_privacy_mode(header_value: str | None, body_flag: bool) -> bool:
 def start_triage(
     payload: TriageStartRequest,
     x_privacy_mode: str | None = Header(default=None),
+    current_user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> TriageStartResponse:
     """Start a triage session: run rule-based red flags FIRST before any LLM call."""
@@ -78,6 +82,7 @@ def start_triage(
         if not privacy_mode:
             session = TriageSession(
                 id=session_id,
+                user_id=current_user.id if current_user is not None else None,
                 status="emergency",
                 emergency_number=emergency_number,
                 is_emergency=True,
@@ -115,17 +120,27 @@ def start_triage(
     if payload.body_part:
         extracted = extracted.model_copy(update={"body_part": payload.body_part})
 
-    # Apply optional family profile context (or inline profile context in privacy mode)
+    # Apply optional family profile + encrypted medical profile context (or inline privacy context)
     profile_age = payload.profile_age
     profile_conditions = list(payload.profile_conditions)
     if payload.profile_id and not privacy_mode:
         profile = db.get(FamilyProfile, payload.profile_id)
-        if profile:
+        if profile and (
+            profile.owner_user_id is None
+            or (current_user is not None and profile.owner_user_id == current_user.id)
+        ):
             if profile_age is None:
                 profile_age = profile.age
             for cond in profile.existing_conditions or []:
                 if cond not in profile_conditions:
                     profile_conditions.append(cond)
+            med = db.scalar(
+                select(MedicalProfile).where(MedicalProfile.profile_id == profile.id)
+            )
+            if med is not None:
+                for cond in decrypt_json_list(med.chronic_conditions_enc):
+                    if cond not in profile_conditions:
+                        profile_conditions.append(cond)
 
     if profile_age is not None and extracted.age is None:
         extracted = extracted.model_copy(update={"age": profile_age})
@@ -152,6 +167,7 @@ def start_triage(
             if not privacy_mode:
                 session = TriageSession(
                     id=session_id,
+                    user_id=current_user.id if current_user is not None else None,
                     status="emergency",
                     emergency_number=emergency_number,
                     is_emergency=True,
@@ -184,11 +200,16 @@ def start_triage(
             )
 
     followup_agent = FollowUpAgent()
-    questions = followup_agent.generate_questions(extracted, raw_text=normalized_text)
+    questions = followup_agent.generate_questions(
+        extracted,
+        raw_text=f"{payload.symptom_text} {normalized_text}",
+        session_id=session_id,
+    )
 
     if not privacy_mode:
         session = TriageSession(
             id=session_id,
+            user_id=current_user.id if current_user is not None else None,
             status="needs_followup",
             emergency_number=emergency_number,
             is_emergency=False,
@@ -319,36 +340,42 @@ def answer_followup(
             disclaimer=MANDATORY_DISCLAIMER,
         )
 
-    if session is not None:
-        followup_agent = FollowUpAgent()
-        remaining_questions = followup_agent.generate_questions(
-            extracted,
-            existing_answers=merged_answers,
-            raw_text=normalized_text,
-        )
-        asked_ids = {q.get("id") for q in (session.asked_questions or [])}
-        unanswered_from_batch = [
-            q for q in remaining_questions if q.id in asked_ids and q.id not in merged_answers
-        ]
-        if unanswered_from_batch and len(merged_answers) < 2:
+    followup_agent = FollowUpAgent()
+    asked_ids = {q.get("id") for q in (session.asked_questions or [])} if session is not None else set(merged_answers.keys())
+    next_questions = followup_agent.generate_questions(
+        extracted,
+        existing_answers=merged_answers,
+        raw_text=f"{initial_text} {normalized_text}",
+        asked_ids=asked_ids,
+        session_id=payload.session_id,
+    )
+    if next_questions:
+        if session is not None:
             session.answers = merged_answers
+            existing_q_list = list(session.asked_questions or [])
+            known_ids = {q.get("id") for q in existing_q_list}
+            for q in next_questions:
+                if q.id not in known_ids:
+                    existing_q_list.append(q.model_dump(mode="json"))
+            session.asked_questions = existing_q_list
             db.commit()
-            return TriageAnswerResponse(
-                session_id=session.id,
-                status="needs_followup",
-                privacy_mode=False,
-                red_flag=red_flag,
-                follow_up_questions=unanswered_from_batch,
-                result=None,
-                emergency_number=emergency_number,
-                disclaimer=MANDATORY_DISCLAIMER,
-            )
+        return TriageAnswerResponse(
+            session_id=payload.session_id,
+            status="needs_followup",
+            privacy_mode=privacy_mode,
+            red_flag=red_flag,
+            follow_up_questions=next_questions,
+            result=None,
+            emergency_number=emergency_number,
+            disclaimer=MANDATORY_DISCLAIMER,
+        )
 
     base_result = reasoning.evaluate(
         session_id=payload.session_id,
         extracted=extracted,
         answers=merged_answers,
         emergency_number=emergency_number,
+        raw_text=f"{initial_text} {normalized_text}",
     )
     retriever = RagRetriever()
     retrieval_query = f"{normalized_text} {' '.join(extracted.symptoms)}"

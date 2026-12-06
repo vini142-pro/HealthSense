@@ -1,0 +1,121 @@
+complaint: dizziness
+display_name: Dizziness & Vertigo
+priority: 25
+aliases:
+  - dizziness
+  - dizzy
+  - vertigo
+  - lightheaded
+  - room spinning
+  - chakkar
+  - chakkar aana
+  - चक्कर
+default_urgency: self_care
+
+red_flag_questions:
+  - id: dizzy_red_flags
+    text:
+      en: "Are you experiencing fainting, chest pain, slurred speech, double vision, or weakness/numbness on one side?"
+      hi: "क्या आपको बेहोशी, सीने में दर्द, बोलने में लड़खड़ाहट, दोहरा दिखना या एक तरफ कमजोरी हो रही है?"
+      hinglish: "Kya behoshi, seene mein dard, bolne mein ladkhadahat, ya ek side kamzori ho rahi hai?"
+    answer_type: choice
+    options:
+      - "No fainting, slurred speech, chest pain, or one-sided weakness"
+      - "Yes — fainting, chest pain, slurred speech, or one-sided weakness"
+    separates_causes:
+      - "Posterior Circulation Stroke / Cardiac Emergency"
+      - "Benign Paroxysmal Positional Vertigo (BPPV)"
+
+required_questions:
+  - id: dizzy_trigger
+    text:
+      en: "What best describes the dizziness and what triggers it?"
+      hi: "चक्कर कैसा लगता है और कब बढ़ता है?"
+      hinglish: "Chakkar kaisa lagta hai aur kis waqt badhta hai?"
+    answer_type: choice
+    options:
+      - "Spinning triggered by head movement or rolling in bed"
+      - "Lightheadedness when standing up quickly or skipping meals/water"
+      - "Continuous spinning even while holding head completely still"
+    separates_causes:
+      - "Benign Paroxysmal Positional Vertigo (BPPV)"
+      - "Dehydration / Orthostatic Lightheadedness"
+      - "Vestibular Neuritis / Labyrinthitis"
+  - id: dizzy_ear
+    text:
+      en: "Do you also have ringing in one ear, ear fullness, or sudden hearing loss?"
+      hi: "क्या एक कान में घंटी बजना, भारीपन या सुनने में कमी भी है?"
+      hinglish: "Kya ek kaan mein ghanti bajna, bharipan, ya sunne mein kami lag rahi hai?"
+    answer_type: choice
+    options:
+      - "No hearing loss or ringing in ear"
+      - "Yes — ear ringing, fullness, or muffled hearing"
+    separates_causes:
+      - "Benign Paroxysmal Positional Vertigo (BPPV)"
+      - "Vestibular Neuritis / Labyrinthitis"
+
+possible_causes:
+  - name: "Benign Paroxysmal Positional Vertigo (BPPV)"
+    base_score: 0.55
+    rationale: "Brief room-spinning sensations triggered by turning the head or rolling over in bed without hearing loss strongly fit BPPV."
+    raise_if:
+      - when: "rolling in bed"
+        weight: 3.2
+        reason: "Positional spinning in bed is classic for BPPV."
+      - when: "no hearing loss"
+        weight: 1.0
+        reason: "Normal hearing helps separate BPPV from labyrinthitis."
+    while_waiting_tips:
+      - "Move your head slowly, sit on the edge of the bed for a minute before standing, and avoid driving."
+      - "Sip plain water steadily and rest your head comfortably supported."
+    next_steps:
+      - "See a doctor or ENT specialist for positional evaluation (Dix-Hallpike / canalith maneuvers)."
+
+  - name: "Dehydration / Orthostatic Lightheadedness"
+    base_score: 0.5
+    rationale: "Faint or lightheaded sensation on standing up or after missed water/meals reflects temporary blood-pressure or fluid drop."
+    raise_if:
+      - when: "standing up quickly"
+        weight: 3.0
+        reason: "Postural lightheadedness indicates orthostatic fluid/BP shift."
+    while_waiting_tips:
+      - "Sit or lie down safely if woozy and drink plain water or oral rehydration solution (ORS) with a light snack."
+    next_steps:
+      - "See a doctor if lightheadedness persists despite hydration."
+
+  - name: "Vestibular Neuritis / Labyrinthitis"
+    base_score: 0.3
+    rationale: "Continuous spinning dizziness—especially with ear ringing or hearing change—suggests inner-ear vestibular inflammation."
+    raise_if:
+      - when: "continuous spinning"
+        weight: 2.8
+        reason: "Persistent vertigo at rest favors vestibular neuritis."
+      - when: "ear ringing, fullness"
+        weight: 2.2
+        reason: "Cochlear symptoms point toward labyrinthitis."
+    while_waiting_tips:
+      - "Rest quietly with eyes fixed on a still object and sip water slowly; do not drive."
+    next_steps:
+      - "Schedule a prompt doctor or ENT evaluation."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Dizziness with fainting, chest pain, slurred speech, or focal weakness requires immediate emergency evaluation."
+    when_any_matches:
+      - question_id: dizzy_red_flags
+        contains_any:
+          - "yes — fainting"
+          - "slurred speech"
+          - "one-sided weakness"
+        exclude_if_contains:
+          - "no fainting"
+  - urgency: see_doctor_soon
+    reason: "True positional vertigo (BPPV) or inner-ear vertigo with ear symptoms should be evaluated by a clinician."
+    when_any_matches:
+      - question_id: dizzy_trigger
+        contains_any:
+          - "spinning"
+      - question_id: dizzy_ear
+        contains_any:
+          - "yes — ear ringing"

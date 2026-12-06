@@ -1,0 +1,130 @@
+complaint: urinary_burning
+display_name: Urinary Burning & Frequency
+priority: 29
+aliases:
+  - painful urination
+  - burning urination
+  - frequent urination
+  - uti
+  - peshab mein jalan
+  - baar baar peshab
+  - पेशाब में जलन
+default_urgency: see_doctor_soon
+
+red_flag_questions:
+  - id: uti_red_flags
+    text:
+      en: "Do you have high fever, shaking chills, vomiting, or severe pain in your lower back / side (flank)?"
+      hi: "क्या आपको तेज बुखार, कंपकंपी, उल्टी या कमर के किनारे (flank) में तेज दर्द है?"
+      hinglish: "Kya aapko tez bukhaar, thand/kampkampi, ulti, ya kamar ke side mein tez dard hai?"
+    answer_type: choice
+    options:
+      - "No fever, chills, or severe back/flank pain"
+      - "Yes — fever, chills, and flank/back pain"
+    separates_causes:
+      - "Pyelonephritis (Upper Urinary / Kidney Infection)"
+      - "Urinary Tract Infection (UTI / Cystitis)"
+
+required_questions:
+  - id: uti_urine_look
+    text:
+      en: "What does your urine look like?"
+      hi: "पेशाब का रंग या रूप कैसा है?"
+      hinglish: "Peshab ka rang ya smell kaisa hai?"
+    answer_type: choice
+    options:
+      - "Normal clear color"
+      - "Cloudy or strong-smelling urine, no visible blood"
+      - "Pink, red, or visibly blood-tinged urine"
+    separates_causes:
+      - "Urinary Tract Infection (UTI / Cystitis)"
+      - "Kidney Stone (Nephrolithiasis)"
+  - id: uti_flank
+    text:
+      en: "Where do you feel the pain most?"
+      hi: "दर्द सबसे ज्यादा कहां महसूस होता है?"
+      hinglish: "Dard sabse zyada kahan lag raha hai?"
+    answer_type: choice
+    options:
+      - "Mild lower pelvic discomfort only"
+      - "Burning mainly during urination"
+      - "Sharp waves of side/back pain radiating toward groin"
+    separates_causes:
+      - "Urinary Tract Infection (UTI / Cystitis)"
+      - "Kidney Stone (Nephrolithiasis)"
+
+conditional_questions:
+  - id: uti_pregnancy
+    trigger_if:
+      question_id: uti_urine_look
+      contains_any:
+        - "cloudy"
+        - "blood"
+        - "normal"
+    text:
+      en: "Could you currently be pregnant?"
+      hi: "क्या आप वर्तमान में गर्भवती हो सकती हैं?"
+      hinglish: "Kya aap currently pregnant ho sakti hain?"
+    answer_type: choice
+    options:
+      - "No / Not applicable"
+      - "Yes"
+      - "Not sure"
+    separates_causes:
+      - "Urinary Tract Infection (UTI / Cystitis)"
+
+possible_causes:
+  - name: "Urinary Tract Infection (UTI / Cystitis)"
+    base_score: 0.75
+    rationale: "Burning urination with frequent urge and cloudy/strong-smelling urine strongly indicates lower urinary tract infection needing a urine test."
+    raise_if:
+      - when: "cloudy or strong-smelling"
+        weight: 2.2
+        reason: "Cloudy/odorous urine supports bacterial cystitis."
+      - when: "lower pelvic discomfort"
+        weight: 1.5
+        reason: "Suprapubic discomfort matches bladder irritation."
+    while_waiting_tips:
+      - "Drink steady glasses of plain water throughout the day and avoid holding urine."
+      - "Avoid coffee, soda, alcohol, and heavily spiced beverages that irritate the bladder."
+    next_steps:
+      - "Visit a clinic or doctor within 24 hours for a simple urine dipstick/culture test."
+
+  - name: "Pyelonephritis (Kidney Infection)"
+    base_score: 0.2
+    rationale: "Urinary symptoms accompanied by fever, chills, or flank/back pain suggest upper urinary tract (kidney) involvement needing prompt evaluation."
+    raise_if:
+      - when: "yes — fever, chills, and flank/back pain"
+        weight: 3.8
+        reason: "Fever + flank pain with dysuria strongly indicates pyelonephritis."
+    while_waiting_tips:
+      - "Stay hydrated with plain water (unless vomiting) and seek same-day urgent medical assessment."
+    next_steps:
+      - "Seek same-day medical or urgent care evaluation."
+
+  - name: "Kidney Stone (Nephrolithiasis)"
+    base_score: 0.25
+    rationale: "Waves of sharp flank-to-groin pain or visible blood in urine commonly point to a passing kidney stone."
+    raise_if:
+      - when: "sharp waves of side/back pain"
+        weight: 3.2
+        reason: "Colicky flank-to-groin pain is classic for renal colic."
+      - when: "blood-tinged"
+        weight: 2.2
+        reason: "Hematuria raises kidney stone probability."
+    while_waiting_tips:
+      - "Sip plain water steadily unless vomiting and use a gentle warm compress on your side while arranging care."
+    next_steps:
+      - "See a doctor promptly for urinalysis and imaging."
+
+urgency_rules:
+  - urgency: see_doctor_soon
+    reason: "Urinary tract symptoms, flank pain, visible hematuria, or pregnancy with dysuria require timely clinical urine testing."
+    when_any_matches:
+      - contains_any:
+          - "cloudy"
+          - "blood"
+          - "flank"
+          - "yes"
+          - "lower pelvic"
+          - "burning"

@@ -1,0 +1,137 @@
+complaint: joint_pain
+display_name: Joint Pain & Swelling
+priority: 24
+aliases:
+  - joint pain
+  - knee pain
+  - ankle pain
+  - sprain
+  - shoulder pain
+  - wrist pain
+  - joint swelling
+  - jodon mein dard
+  - ghutne mein dard
+  - sujan
+  - जोड़ों में दर्द
+default_urgency: self_care
+
+red_flag_questions:
+  - id: joint_red_flags
+    text:
+      en: "Is there an open wound over the joint, high fever with a hot red joint, or a cold/pale/numb foot or hand below it?"
+      hi: "क्या जोड़ के ऊपर खुला घाव है, तेज बुखार के साथ जोड़ गर्म/लाल है, या नीचे का हाथ/पैर ठंडा और सुन्न है?"
+      hinglish: "Kya joint par khula ghav, tez bukhaar ke saath laal/garam sujan, ya neeche ka hissa thanda/sunn hai?"
+    answer_type: choice
+    options:
+      - "No open wound, high fever, or cold pale foot"
+      - "Yes — open wound, high fever with hot joint, or cold numb limb"
+    separates_causes:
+      - "Septic Joint / Vascular Emergency"
+      - "Ligament Sprain / Muscle Strain"
+
+required_questions:
+  - id: joint_injury
+    text:
+      en: "Did the pain start after twisting, falling, or heavy exercise, or did it flare suddenly without injury?"
+      hi: "क्या यह दर्द मुड़ने, गिरने या भारी कसरत के बाद शुरू हुआ, या बिना चोट के अचानक आया?"
+      hinglish: "Kya dard mudne/girne ke baad shuru hua ya bina chot ke achanak aa gaya?"
+    answer_type: choice
+    options:
+      - "Yes — recent twist, fall, or strain"
+      - "Gradual stiffness with walking/stairs (chronic)"
+      - "Sudden hot, red, extremely tender joint without injury"
+    separates_causes:
+      - "Ligament Sprain / Muscle Strain"
+      - "Osteoarthritis / Overuse"
+      - "Gout / Inflammatory Arthritis"
+  - id: joint_weight_bearing
+    text:
+      en: "Can you move the joint or bear weight on it?"
+      hi: "क्या आप जोड़ को हिला सकते हैं या उस पर वजन डाल सकते हैं?"
+      hinglish: "Kya aap joint hila paa rahe hain ya us par wajan daal paa rahe hain?"
+    answer_type: choice
+    options:
+      - "Can bear partial weight with mild swelling"
+      - "Moving normally with mild soreness"
+      - "Severe swelling — completely unable to bear weight or move"
+    separates_causes:
+      - "Ligament Sprain / Muscle Strain"
+      - "Possible Fracture / Severe Tear"
+
+possible_causes:
+  - name: "Ligament Sprain / Muscle Strain"
+    base_score: 0.7
+    rationale: "Joint pain and mild swelling following a twist, fall, or sports load typically reflect a soft-tissue sprain or muscle strain."
+    raise_if:
+      - when: "recent twist, fall, or strain"
+        weight: 3.0
+        reason: "Direct mechanical twist/strain points strongly to ligament sprain."
+      - when: "partial weight with mild swelling"
+        weight: 1.5
+        reason: "Preserved partial weight-bearing favors mild-to-moderate sprain."
+    while_waiting_tips:
+      - "Rest and elevate the sore joint above heart level when sitting or lying down."
+      - "Apply a wrapped cool pack for 15 minutes at a time and avoid twisting or heavy weight-bearing."
+    next_steps:
+      - "Consult a doctor if swelling worsens or pain does not improve after 3-5 days."
+
+  - name: "Gout / Inflammatory Arthritis"
+    base_score: 0.25
+    rationale: "A suddenly hot, red, exquisitely tender swollen joint without trauma suggests crystal arthritis (gout) or inflammatory arthritis."
+    raise_if:
+      - when: "sudden hot, red, extremely tender"
+        weight: 3.5
+        reason: "Acute non-traumatic hot red joint strongly indicates gout or inflammatory flare."
+    lower_if:
+      - when: "recent twist, fall"
+        weight: 1.5
+        reason: "Mechanical injury makes spontaneous gout flare less likely."
+    while_waiting_tips:
+      - "Keep the swollen joint elevated and rested, avoid tight footwear, and drink plenty of plain water."
+    next_steps:
+      - "Schedule a prompt doctor visit for joint assessment."
+
+  - name: "Osteoarthritis / Overuse"
+    base_score: 0.4
+    rationale: "Gradual joint stiffness with stairs or daily wear commonly reflects osteoarthritis or repetitive tendonitis."
+    raise_if:
+      - when: "gradual stiffness"
+        weight: 2.6
+        reason: "Gradual load-related stiffness fits osteoarthritis/overuse."
+    while_waiting_tips:
+      - "Avoid deep squatting or high-impact stairs and use gentle warmth for morning stiffness."
+    next_steps:
+      - "Discuss joint-preserving exercises and imaging with a doctor if symptoms persist."
+
+  - name: "Possible Fracture / Severe Ligament Tear"
+    base_score: 0.15
+    rationale: "Complete inability to bear weight or move the joint after trauma requires X-ray evaluation to rule out a fracture or complete tear."
+    raise_if:
+      - when: "completely unable to bear weight"
+        weight: 3.5
+        reason: "Inability to bear weight fulfills Ottawa clinical X-ray criteria."
+    while_waiting_tips:
+      - "Keep the limb immobilized, elevated, and avoid putting any weight on it until X-rayed."
+    next_steps:
+      - "Seek same-day urgent care for X-ray evaluation."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Open joint wound, febrile hot joint, or cold numb limb requires emergency orthopedic/vascular care."
+    when_any_matches:
+      - question_id: joint_red_flags
+        contains_any:
+          - "yes — open wound"
+          - "cold numb limb"
+        exclude_if_contains:
+          - "no open wound"
+  - urgency: see_doctor_soon
+    reason: "Inability to bear weight or non-traumatic hot red joint requires prompt clinical/X-ray evaluation."
+    when_any_matches:
+      - question_id: joint_weight_bearing
+        contains_any:
+          - "completely unable"
+      - question_id: joint_injury
+        contains_any:
+          - "sudden hot, red"

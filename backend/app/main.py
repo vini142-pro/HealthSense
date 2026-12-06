@@ -9,7 +9,22 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db.database import init_db
-from app.routers import evals, feedback, health, profiles, summary, timeline, triage, voice
+from app.routers import (
+    appointments,
+    auth,
+    contacts,
+    doctors,
+    emergency,
+    evals,
+    feedback,
+    health,
+    privacy,
+    profiles,
+    summary,
+    timeline,
+    triage,
+    voice,
+)
 from app.utils.logging import get_logger
 
 settings = get_settings()
@@ -52,10 +67,16 @@ async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONR
 
 
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(triage.router)
 app.include_router(summary.router)
 app.include_router(timeline.router)
 app.include_router(profiles.router)
+app.include_router(contacts.router)
+app.include_router(doctors.router)
+app.include_router(appointments.router)
+app.include_router(emergency.router)
+app.include_router(privacy.router)
 app.include_router(voice.router)
 app.include_router(evals.router)
 app.include_router(feedback.router)

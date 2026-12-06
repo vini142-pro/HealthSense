@@ -1,12 +1,17 @@
-import { ArrowRight, ClipboardList, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, ClipboardList, Mic, ShieldAlert, Sparkles } from 'lucide-react';
 import { DisclaimerBanner } from './DisclaimerBanner';
 
 interface LandingPageProps {
   emergencyNumber: string;
   onStartCheck: () => void;
+  onOpenVoiceAssistant?: () => void;
 }
 
-export function LandingPage({ emergencyNumber, onStartCheck }: LandingPageProps) {
+export function LandingPage({
+  emergencyNumber,
+  onStartCheck,
+  onOpenVoiceAssistant,
+}: LandingPageProps) {
   return (
     <div className="space-y-8">
       <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -28,7 +33,7 @@ export function LandingPage({ emergencyNumber, onStartCheck }: LandingPageProps)
 
           <DisclaimerBanner emergencyNumber={emergencyNumber} />
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={onStartCheck}
@@ -37,6 +42,16 @@ export function LandingPage({ emergencyNumber, onStartCheck }: LandingPageProps)
               Start symptom check
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
+            {onOpenVoiceAssistant && (
+              <button
+                type="button"
+                onClick={onOpenVoiceAssistant}
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-teal-600 bg-teal-50 px-5 py-3.5 text-base font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/60 transition"
+              >
+                <Mic className="h-4 w-4" aria-hidden="true" />
+                Talk to Sehat Saathi (Voice)
+              </button>
+            )}
           </div>
         </div>
       </section>

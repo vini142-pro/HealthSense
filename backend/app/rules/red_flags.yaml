@@ -14,8 +14,11 @@ rules:
       - "\\bchest pressure\\b"
       - "\\bcrushing pain in (?:my )?chest\\b"
       - "\\bpain radiating to (?:left |right )?(?:arm|jaw|shoulder|back)\\b"
-      - "\\bseene mein dard\\b"
-      - "\\bchhati mein dard\\b"
+      - "\\bseene mein (?:[a-z]+ ){0,2}dard\\b"
+      - "\\bchhati mein (?:[a-z]+ ){0,2}dard\\b"
+      - "\\bseene mein (?:[a-z]+ )?jalan aur paseena\\b"
+      - "सीने में (?:तेज )?दर्द"
+      - "छाती में (?:तेज )?दर्द"
 
   - id: RF_SEVERE_BREATHING
     category: respiratory
@@ -32,6 +35,9 @@ rules:
       - "\\bsaans nahi aa rahi\\b"
       - "\\bsaans lene mein (?:bahut )?dikkat\\b"
       - "\\bsaans phoolna\\b"
+      - "सांस नहीं आ रही"
+      - "सांस लेने में (?:बहुत )?दिक्कत"
+      - "सांस फूलना"
 
   - id: RF_FAINTING
     category: neurological_circulatory
@@ -45,6 +51,7 @@ rules:
       - "\\bunconscious\\b"
       - "\\bunresponsive\\b"
       - "\\bbehosh\\b"
+      - "बेहोश"
 
   - id: RF_CONFUSION
     category: neurological
@@ -85,6 +92,7 @@ rules:
       - "\\bcoughing up blood\\b"
       - "\\bkhoon ki ulti\\b"
       - "\\bbahut khoon beh raha\\b"
+      - "खून की उल्टी"
 
   - id: RF_SUICIDAL_THOUGHTS
     category: mental_health_crisis
@@ -129,3 +137,11 @@ rules:
       - "\\bconvulsion\\b"
       - "\\bfits\\b.*\\bshaking\\b"
       - "\\bmirgi\\b"
+
+  - id: RF_PREGNANCY_PREECLAMPSIA
+    category: obstetric_emergency
+    description: Pregnancy with headache and blurred vision or severe swelling (preeclampsia warning)
+    action: Seek immediate emergency obstetric evaluation for blood pressure and preeclampsia checks.
+    patterns:
+      - "\\bpregnant\\b.*\\bblurred vision\\b"
+      - "\\bblurred vision\\b.*\\bpregnant\\b"

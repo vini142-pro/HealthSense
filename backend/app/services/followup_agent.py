@@ -1,18 +1,22 @@
-"""Adaptive follow-up question agent generating 3-5 symptom-specific questions."""
+"""Hypothesis-driven follow-up question agent backed by YAML Complaint Protocols + safe LLM fallback."""
 
 from __future__ import annotations
 
 import json
+import logging
 
 from pydantic import BaseModel, Field, ValidationError
 
 from app.models.schemas import ExtractedSymptoms, FollowUpQuestion
 from app.services.llm_client import BaseLLMClient, LLMProviderError, MockLLMClient, get_llm_client
+from app.services.protocol_engine import HypothesisProtocolEngine
+from app.utils.logging import get_logger, log_event
+
+logger = get_logger("healthsense.followup")
 
 FOLLOWUP_SYSTEM_PROMPT = """You are a clinical follow-up question generator for a safe health triage assistant.
-Given the user's symptoms and missing metadata, generate 3 to 5 targeted multiple-choice follow-up questions
-SPECIFICALLY tailored to those symptoms (do NOT ask generic irrelevant questions).
-Always screen for symptom-specific warning signs and critical missing details (like duration, age, fever, or chronic conditions when relevant).
+No complaint protocol matched this rare symptom, so generate 2 to 4 safe, symptom-specific clarifying questions
+focusing on red-flag warning signs, duration, severity, and progression.
 Return STRICT JSON ONLY matching:
 {
   "questions": [
@@ -26,7 +30,7 @@ Return STRICT JSON ONLY matching:
     }
   ]
 }
-Never diagnose and never mention medicine names or dosages."""
+Never diagnose, never prescribe, and never mention medicine names or dosages."""
 
 
 class FollowUpBatch(BaseModel):
@@ -36,20 +40,60 @@ class FollowUpBatch(BaseModel):
 
 
 class FollowUpAgent:
-    """Generates 3-5 symptom-specific clarifying questions using LLM + safe fallback."""
+    """Selects discriminating complaint-protocol questions or logs unmatched fallback."""
 
-    def __init__(self, llm_client: BaseLLMClient | None = None) -> None:
+    def __init__(
+        self,
+        llm_client: BaseLLMClient | None = None,
+        protocol_engine: HypothesisProtocolEngine | None = None,
+    ) -> None:
         self.llm_client = llm_client or get_llm_client()
         self.fallback_client = MockLLMClient()
+        self.protocol_engine = protocol_engine or HypothesisProtocolEngine()
 
     def generate_questions(
         self,
         extracted: ExtractedSymptoms,
         existing_answers: dict[str, str] | None = None,
         raw_text: str = "",
+        asked_ids: set[str] | None = None,
+        session_id: str | None = None,
     ) -> list[FollowUpQuestion]:
-        """Return 3-5 targeted follow-up questions tailored to extracted symptoms."""
-        answered = list((existing_answers or {}).keys())
+        """Return next discriminating follow-up questions from matched protocols or safe fallback."""
+        answers = existing_answers or {}
+        answered = set(answers.keys())
+
+        matched_protocols = self.protocol_engine.match_protocols(
+            raw_text=raw_text,
+            normalized_text=raw_text,
+            extracted=extracted,
+        )
+        extracted.matched_protocols = [p.complaint for p in matched_protocols]
+
+        if matched_protocols:
+            return self.protocol_engine.select_next_questions(
+                protocols=matched_protocols,
+                raw_text=raw_text,
+                normalized_text=raw_text,
+                extracted=extracted,
+                existing_answers=answers,
+                asked_ids=asked_ids,
+            )
+
+        # No YAML protocol matched: log privacy-safe unmatched_complaint event and use safe fallback
+        log_event(
+            logger,
+            logging.INFO,
+            "unmatched_complaint",
+            session_id=session_id or "unknown",
+            symptom_count=len(extracted.symptoms),
+            has_body_part=bool(extracted.body_part),
+        )
+
+        # If already asked at least 1 fallback question in prior round, stop asking
+        if answered:
+            return []
+
         payload = json.dumps(
             {
                 "raw_text": raw_text,
@@ -59,7 +103,7 @@ class FollowUpAgent:
                 "body_part": extracted.body_part,
                 "age": extracted.age,
                 "existing_conditions": extracted.existing_conditions,
-                "answered_ids": answered,
+                "answered_ids": list(answered),
             }
         )
 
@@ -71,7 +115,7 @@ class FollowUpAgent:
             batch = FollowUpBatch.model_validate(raw_json)
             filtered = [q for q in batch.questions if q.id not in answered and len(q.options) >= 2]
             if filtered:
-                return filtered[:5]
+                return filtered[:4]
         except (LLMProviderError, ValidationError):
             pass
 
@@ -80,4 +124,4 @@ class FollowUpAgent:
             user_prompt=payload,
         )
         batch = FollowUpBatch.model_validate(fallback_json)
-        return [q for q in batch.questions if q.id not in answered][:5]
+        return [q for q in batch.questions if q.id not in answered][:4]

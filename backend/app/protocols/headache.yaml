@@ -1,0 +1,149 @@
+complaint: headache
+display_name: Headache & Migraine
+priority: 25
+aliases:
+  - headache
+  - migraine
+  - severe headache
+  - throbbing headache
+  - sir dard
+  - sar dard
+  - aadhe sar mein dard
+  - सिर दर्द
+default_urgency: self_care
+
+red_flag_questions:
+  - id: ha_red_flags
+    text:
+      en: "Did the headache explode suddenly ('worst headache of life'), or come with stiff neck, fever, confusion, or one-sided weakness?"
+      hi: "क्या सिर दर्द अचानक बिजली की तरह शुरू हुआ या गर्दन में अकड़न, बुखार, भ्रम या एक तरफ कमजोरी के साथ है?"
+      hinglish: "Kya sir dard achanak bahut tez shuru hua ya gardan akdan, bukhaar, confusion, ya ek side kamzori ke saath hai?"
+    answer_type: choice
+    options:
+      - "No sudden thunderclap onset, stiff neck, confusion, or one-sided weakness"
+      - "Yes — sudden thunderclap onset, stiff neck, confusion, or weakness"
+    separates_causes:
+      - "Neurological Emergency (Subarachnoid / Meningitis)"
+      - "Migraine"
+      - "Tension-Type Headache"
+
+required_questions:
+  - id: ha_pattern
+    text:
+      en: "Which description best matches how your headache feels?"
+      hi: "आपका सिर दर्द कैसा महसूस होता है?"
+      hinglish: "Aapka sir dard kaisa mehsoos ho raha hai?"
+    answer_type: choice
+    options:
+      - "Dull band-like pressure on both sides"
+      - "Throbbing on one side with light sensitivity"
+      - "Pressure around forehead and cheeks when bending forward"
+    separates_causes:
+      - "Tension-Type Headache"
+      - "Migraine"
+      - "Acute Sinusitis"
+  - id: ha_triggers
+    text:
+      en: "Have you noticed nausea, nasal congestion, or triggers like screen strain/missed sleep?"
+      hi: "क्या इसके साथ मतली, नाक बंद होना, या नींद कम होने/स्क्रीन देखने जैसी वजह है?"
+      hinglish: "Kya iske saath matli, naak band hona, ya neend ki kami / screen fatigue jaisi wajah hai?"
+    answer_type: choice
+    options:
+      - "Lack of sleep or stress"
+      - "Nausea or visual aura"
+      - "Stuffy nose or facial congestion"
+    separates_causes:
+      - "Tension-Type Headache"
+      - "Migraine"
+      - "Acute Sinusitis"
+
+conditional_questions:
+  - id: ha_aura_freq
+    trigger_if:
+      question_id: ha_pattern
+      contains_any:
+        - "throbbing"
+        - "one side"
+    text:
+      en: "Do you experience flashing lights/zigzag vision before the headache or frequent episodes?"
+      hi: "क्या दर्द से पहले आंखों के आगे चमक या धुंधलापन दिखता है?"
+      hinglish: "Kya dard se pehle aankhon ke aage chamak ya dhundhlapan dikhta hai?"
+    answer_type: yes_no
+    options:
+      - "Yes"
+      - "No"
+      - "Not sure"
+    separates_causes:
+      - "Migraine"
+      - "Tension-Type Headache"
+
+possible_causes:
+  - name: "Migraine"
+    base_score: 0.45
+    rationale: "One-sided throbbing headache accompanied by nausea, light sensitivity, or visual aura strongly fits a migraine pattern."
+    raise_if:
+      - when: "throbbing on one side"
+        weight: 3.0
+        reason: "Unilateral throbbing with photophobia matches migraine criteria."
+      - when: "nausea"
+        weight: 1.5
+        reason: "Nausea raises migraine likelihood over simple tension headache."
+    while_waiting_tips:
+      - "Rest in a dark, quiet room with your eyes closed and place a cool damp cloth on your forehead."
+      - "Sip plain water steadily to prevent dehydration."
+    next_steps:
+      - "Schedule a doctor visit to confirm migraine management and rule out secondary causes."
+
+  - name: "Tension-Type Headache"
+    base_score: 0.6
+    rationale: "Dull bilateral pressure following stress, screen fatigue, or poor sleep is classic for tension headache."
+    raise_if:
+      - when: "dull band-like"
+        weight: 2.6
+        reason: "Bilateral band-like pressure fits tension headache."
+      - when: "lack of sleep or stress"
+        weight: 1.8
+        reason: "Stress and sleep loss are typical tension headache triggers."
+    while_waiting_tips:
+      - "Step away from screens, drink a full glass of water, and apply gentle warmth to tight neck/shoulder muscles."
+    next_steps:
+      - "Consult a doctor if headaches recur frequently or last over 48 hours."
+
+  - name: "Acute Sinusitis"
+    base_score: 0.35
+    rationale: "Forehead/cheek pressure worse on bending forward alongside nasal congestion points toward sinus inflammation."
+    raise_if:
+      - when: "forehead and cheeks"
+        weight: 2.8
+        reason: "Positional facial pressure strongly indicates sinus involvement."
+      - when: "stuffy nose"
+        weight: 1.8
+        reason: "Nasal congestion supports sinusitis."
+    while_waiting_tips:
+      - "Inhale clean warm steam and stay hydrated to help thin nasal mucus."
+    next_steps:
+      - "See a clinician if facial pain or fever lasts longer than 7-10 days."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Thunderclap onset, stiff neck, confusion, or focal weakness requires immediate emergency neuroimaging."
+    when_any_matches:
+      - question_id: ha_red_flags
+        contains_any:
+          - "yes — sudden"
+          - "thunderclap"
+          - "stiff neck"
+          - "confusion"
+          - "one-sided weakness"
+        exclude_if_contains:
+          - "no sudden thunderclap"
+  - urgency: see_doctor_soon
+    reason: "Migraine pattern with nausea/aura or persistent headache warrants clinician review."
+    when_any_matches:
+      - question_id: ha_pattern
+        contains_any:
+          - "throbbing on one side"
+      - question_id: ha_aura_freq
+        contains_any:
+          - "yes"

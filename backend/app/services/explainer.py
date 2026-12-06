@@ -31,27 +31,26 @@ class TriageExplainer:
         confidence = result.confidence
 
         if retrieval.evidence_strength == "weak":
-            confidence = min(confidence, 0.45)
-            # Keep symptom-specific explanations as conservative "possible" / "less likely" items
-            # while explicitly flagging limited reference evidence ("I'm not sure")
-            explanations = [
-                PossibleExplanation(
-                    name="I'm not sure — limited clinical reference match (see cautious possibilities below)",
-                    likelihood="possible",
-                    rationale=(
-                        "Retrieved reference context for this exact symptom pattern was weak, so "
-                        "please verify these possibilities with a healthcare professional."
+            confidence = min(confidence, 0.45 if not result.matched_protocols else 0.65)
+            if not result.matched_protocols:
+                explanations = [
+                    PossibleExplanation(
+                        name="I'm not sure — limited clinical reference match (see cautious possibilities below)",
+                        likelihood="possible",
+                        rationale=(
+                            "Retrieved reference context for this exact symptom pattern was weak, so "
+                            "please verify these possibilities with a healthcare professional."
+                        ),
                     ),
-                ),
-                *[
-                    exp.model_copy(
-                        update={
-                            "likelihood": "less likely" if exp.likelihood == "less likely" else "possible"
-                        }
-                    )
-                    for exp in explanations[:2]
-                ],
-            ]
+                    *[
+                        exp.model_copy(
+                            update={
+                                "likelihood": "less likely" if exp.likelihood == "less likely" else "possible"
+                            }
+                        )
+                        for exp in explanations[:2]
+                    ],
+                ]
             if retrieval.uncertain_context_note and retrieval.uncertain_context_note not in what_to_do:
                 what_to_do.insert(0, retrieval.uncertain_context_note)
 

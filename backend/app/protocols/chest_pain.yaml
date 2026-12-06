@@ -1,0 +1,72 @@
+complaint: chest_pain
+display_name: Chest Pain / Pressure
+priority: 100
+aliases:
+  - chest pain
+  - chest tightness
+  - chest pressure
+  - crushing pain in chest
+  - seene mein dard
+  - chhati mein dard
+  - सीने में दर्द
+default_urgency: urgent_care_now
+
+red_flag_questions:
+  - id: chest_red_flags
+    text:
+      en: "Is the chest pain squeezing/crushing, radiating to arm/jaw/back, or accompanied by sweating or shortness of breath?"
+      hi: "क्या सीने में दबाव जैसा दर्द हाथ, जबड़े या पीठ तक जा रहा है या सांस फूलने और पसीने के साथ है?"
+      hinglish: "Kya seene mein dabav jaisa dard haath/jabde tak ja raha hai ya saans phoolne aur pasine ke saath hai?"
+    answer_type: choice
+    options:
+      - "Yes — radiating, crushing, or with sweating/breathlessness"
+      - "Sharp brief pain only when pressing the ribs or taking a deep breath"
+    separates_causes:
+      - "Acute Cardiac / Pulmonary Emergency"
+      - "Musculoskeletal Chest Wall Strain"
+
+required_questions:
+  - id: chest_duration
+    text:
+      en: "When did the chest discomfort begin?"
+      hi: "सीने में तकलीफ कब शुरू हुई?"
+      hinglish: "Seene mein takleef kab shuru hui?"
+    answer_type: choice
+    options:
+      - "Suddenly within the last few hours"
+      - "Gradually over days"
+    separates_causes:
+      - "Acute Cardiac / Pulmonary Emergency"
+      - "Musculoskeletal Chest Wall Strain"
+
+possible_causes:
+  - name: "Acute Cardiac / Pulmonary Emergency (Rule Out Immediately)"
+    base_score: 2.0
+    rationale: "Chest pain, pressure, or tightness—especially radiating to arm/jaw or with breathlessness—must be evaluated immediately in an emergency department."
+    raise_if:
+      - when: "radiating"
+        weight: 4.0
+        reason: "Radiation or sweating is a high-risk cardiac warning sign."
+    while_waiting_tips:
+      - "Stop all physical exertion, sit or rest calmly, and call emergency services immediately."
+    next_steps:
+      - "Call your local emergency number immediately and do not drive yourself."
+
+  - name: "Musculoskeletal Chest Wall Strain / Reflux Overlap"
+    base_score: 0.4
+    rationale: "Localized rib tenderness can reflect chest wall muscle strain, though serious cardiac/lung causes must always be cleared by a clinician first."
+    raise_if:
+      - when: "pressing the ribs"
+        weight: 1.5
+        reason: "Reproducible chest-wall tenderness suggests musculoskeletal component, still needing clinician exam."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Any chest pain or tightness warrants immediate emergency assessment."
+    when_any_matches:
+      - contains_any:
+          - "chest"
+          - "radiating"
+          - "suddenly"
+          - "pressing"

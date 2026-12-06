@@ -1,4 +1,4 @@
-"""Reasoning and doctor-visit summary builder (non-diagnostic, symptom-specific, safe guidance)."""
+"""Reasoning and doctor-visit summary builder combining Protocol Bank + RAG + safe LLM explanation."""
 
 from __future__ import annotations
 
@@ -13,12 +13,14 @@ from app.models.schemas import (
     DoctorVisitSummary,
     ExtractedSymptoms,
     PossibleExplanation,
+    RedFlagMatch,
     RedFlagResult,
     TriageResult,
     UrgencyLevel,
 )
 from app.services.clinical_engine import ClinicalKnowledgeEngine
 from app.services.llm_client import BaseLLMClient, LLMProviderError, MockLLMClient, get_llm_client
+from app.services.protocol_engine import HypothesisProtocolEngine
 
 URGENCY_LABELS: dict[UrgencyLevel, str] = {
     "self_care": "Self-care",
@@ -27,13 +29,16 @@ URGENCY_LABELS: dict[UrgencyLevel, str] = {
 }
 
 REASONING_SYSTEM_PROMPT = """You are a clinical triage reasoning assistant.
-Given extracted symptoms and follow-up answers, output STRICT JSON ONLY matching:
+Given protocol-scored candidate causes, symptoms, and follow-up answers, refine the plain-language rationale
+and general next steps while strictly preserving the supplied cause names, likelihoods, and urgency level.
+Return STRICT JSON ONLY matching:
 {
   "possible_explanations": [
     {
       "name": "Possible non-diagnostic explanation",
       "likelihood": "likely | possible | less likely",
-      "rationale": "Plain-language rationale connecting symptoms and answers"
+      "rationale": "Plain-language rationale connecting symptoms and answers",
+      "influencing_answers": ["Short summary of answers supporting/lowering this cause"]
     }
   ],
   "what_to_do_next": [
@@ -46,7 +51,7 @@ Given extracted symptoms and follow-up answers, output STRICT JSON ONLY matching
 Rules:
 - NEVER diagnose ("you have..."). Use "possible explanations".
 - NEVER mention drug/medicine names or dosages.
-- Tailor explanations, next steps, and while-waiting comfort tips specifically to the reported symptoms and follow-up answers."""
+- NEVER downgrade urgency."""
 
 
 class ReasoningLLMOutput(BaseModel):
@@ -60,9 +65,11 @@ class ReasoningLLMOutput(BaseModel):
 def _parse_age_from_answers(extracted: ExtractedSymptoms, answers: dict[str, str]) -> int | None:
     if extracted.age is not None:
         return extracted.age
-    raw_age = answers.get("age", "")
-    if raw_age.isdigit():
-        return int(raw_age)
+    for key in ("age", "ped_age_months"):
+        raw = str(answers.get(key, "")).strip()
+        if raw.isdigit():
+            val = int(raw)
+            return max(0, val // 12) if key == "ped_age_months" else val
     age_group = answers.get("age_group", "").lower()
     if "infant" in age_group or "under 2" in age_group:
         return 1
@@ -76,12 +83,17 @@ def _parse_age_from_answers(extracted: ExtractedSymptoms, answers: dict[str, str
 
 
 class TriageReasoningService:
-    """Computes urgency, symptom-specific explanations, safe guidance, and doctor summary."""
+    """Computes urgency, hypothesis-scored explanations, answer attribution, and doctor summary."""
 
-    def __init__(self, llm_client: BaseLLMClient | None = None) -> None:
+    def __init__(
+        self,
+        llm_client: BaseLLMClient | None = None,
+        protocol_engine: HypothesisProtocolEngine | None = None,
+    ) -> None:
         self.llm_client = llm_client or get_llm_client()
         self.fallback_client = MockLLMClient()
         self.clinical_engine = ClinicalKnowledgeEngine()
+        self.protocol_engine = protocol_engine or HypothesisProtocolEngine()
 
     def build_emergency_result(
         self,
@@ -90,8 +102,9 @@ class TriageReasoningService:
         extracted: ExtractedSymptoms | None,
         answers: dict[str, str],
         emergency_number: str,
+        emergency_explanations: list[PossibleExplanation] | None = None,
     ) -> TriageResult:
-        """Build immediate red-alert triage result when a rule-based red flag matches."""
+        """Build immediate red-alert triage result when a rule-based or protocol red flag matches."""
         symptoms = extracted.symptoms if extracted and extracted.symptoms else ["Emergency red-flag symptom"]
         key_factors = [f"Red-flag rule triggered: {m.description}" for m in red_flag.matched_rules]
         what_to_do = [
@@ -114,7 +127,7 @@ class TriageReasoningService:
             follow_up_qa=answers,
             urgency="urgent_care_now",
             urgency_label=URGENCY_LABELS["urgent_care_now"],
-            possible_explanations=[],
+            possible_explanations=emergency_explanations or [],
             general_guidance=what_to_do,
             seek_urgent_care_if=seek_urgent,
             disclaimer=MANDATORY_DISCLAIMER,
@@ -125,10 +138,12 @@ class TriageReasoningService:
             urgency="urgent_care_now",
             urgency_label=URGENCY_LABELS["urgent_care_now"],
             confidence=0.98,
-            possible_explanations=[],
+            possible_explanations=emergency_explanations or [],
             what_to_do_next=what_to_do,
             seek_urgent_care_if=seek_urgent,
             missing_info=[],
+            what_i_still_dont_know=[],
+            matched_protocols=extracted.matched_protocols if extracted else [],
             key_factors=key_factors,
             red_flag_result=red_flag,
             extracted_symptoms=extracted,
@@ -137,7 +152,7 @@ class TriageReasoningService:
             disclaimer=MANDATORY_DISCLAIMER,
         )
 
-    def _synthesize_guidance(
+    def _synthesize_fallback_guidance(
         self,
         extracted: ExtractedSymptoms,
         answers: dict[str, str],
@@ -174,129 +189,176 @@ class TriageReasoningService:
         extracted: ExtractedSymptoms,
         answers: dict[str, str],
         emergency_number: str,
+        raw_text: str = "",
     ) -> TriageResult:
-        """Assess urgency, symptom-specific explanations, general guidance, and missing info."""
+        """Combine protocol scores + urgency rules + safe explanation synthesis."""
         effective_age = _parse_age_from_answers(extracted, answers)
-        duration = extracted.duration or answers.get("duration") or "Not specified"
-        temp_ans = answers.get("temperature", "").lower()
-        breathing_ans = answers.get("breathing", "").lower()
-        pregnancy_ans = answers.get("pregnancy", "").lower()
+        duration = extracted.duration or answers.get("duration") or answers.get("fever_duration") or "Not specified"
         cond_ans = answers.get("existing_conditions", "")
 
         conditions = list(extracted.existing_conditions)
         if cond_ans and cond_ans.lower() != "none" and cond_ans not in conditions:
             conditions.append(cond_ans)
 
-        urgency: UrgencyLevel = "self_care"
-        key_factors: list[str] = []
-        confidence = 0.80
+        protocols = self.protocol_engine.match_protocols(
+            raw_text=raw_text,
+            normalized_text=raw_text,
+            extracted=extracted,
+        )
+        extracted.matched_protocols = [p.complaint for p in protocols]
 
-        if extracted.severity == "severe":
+        urgency: UrgencyLevel = "self_care"
+        urgency_rank = {"self_care": 0, "see_doctor_soon": 1, "urgent_care_now": 2}
+        key_factors: list[str] = []
+        confidence = 0.82
+
+        # 1. Deterministic Protocol Urgency Rules (cannot be overridden by LLM)
+        what_i_still_dont_know: list[str] = []
+        if protocols:
+            proto_urgency, proto_reasons, red_flag_override, still_unknown = (
+                self.protocol_engine.evaluate_urgency_and_unknowns(
+                    protocols=protocols,
+                    raw_text=raw_text,
+                    answers=answers,
+                )
+            )
+            what_i_still_dont_know = still_unknown
+            if urgency_rank[proto_urgency] > urgency_rank[urgency]:
+                urgency = proto_urgency
+            for reason in proto_reasons:
+                if reason not in key_factors:
+                    key_factors.append(reason)
+
+            if red_flag_override or urgency == "urgent_care_now":
+                hyps = self.protocol_engine.score_hypotheses(
+                    protocols=protocols,
+                    raw_text=raw_text,
+                    normalized_text=raw_text,
+                    extracted=extracted,
+                    answers=answers,
+                )
+                em_explanations = self.protocol_engine.hypotheses_to_explanations(hyps[:2])
+                rf_result = RedFlagResult(
+                    is_emergency=True,
+                    matched_rules=[
+                        RedFlagMatch(
+                            rule_id=f"PROTOCOL_{protocols[0].complaint.upper()}",
+                            category=protocols[0].complaint,
+                            description=proto_reasons[0] if proto_reasons else "Protocol emergency red flag triggered",
+                            action=f"Call {emergency_number} or seek emergency care immediately.",
+                        )
+                    ],
+                    message=f"Potential medical emergency detected. Call {emergency_number} immediately.",
+                )
+                return self.build_emergency_result(
+                    session_id=session_id,
+                    red_flag=rf_result,
+                    extracted=extracted,
+                    answers=answers,
+                    emergency_number=emergency_number,
+                    emergency_explanations=em_explanations,
+                )
+
+        # 2. General safety escalation checks (severity, elderly/infant, chronic conditions, persistent duration)
+        if extracted.severity == "severe" and urgency == "self_care":
             urgency = "see_doctor_soon"
             key_factors.append("Reported symptom severity is severe")
-        elif extracted.severity == "moderate":
+        elif extracted.severity == "moderate" and urgency == "self_care":
             urgency = "see_doctor_soon"
             key_factors.append("Reported symptom severity is moderate")
 
-        if any(tag in temp_ans for tag in ("very high", "103", "39.5", "moderate-high", "101")):
-            urgency = "see_doctor_soon"
-            key_factors.append("Elevated fever reported")
-
-        if "mild shortness" in breathing_ans or "mild fatigue/breathlessness" in breathing_ans:
-            urgency = "see_doctor_soon"
-            key_factors.append("Mild shortness of breath with activity")
-
-        if any(tag in duration.lower() for tag in ("4 to 7", "more than 1 week", "week", "weeks")) or re.search(
-            r"\b(?:[4-9]|\d{2,})\s*days?\b", duration.lower()
-        ):
+        if (
+            any(tag in duration.lower() for tag in ("4 to 7", "more than 1 week", "week", "weeks"))
+            or re.search(r"\b(?:[4-9]|\d{2,})\s*days?\b", duration.lower())
+        ) and urgency == "self_care":
             urgency = "see_doctor_soon"
             key_factors.append(f"Persistent symptom duration ({duration})")
 
-        if conditions:
-            if urgency == "self_care":
-                urgency = "see_doctor_soon"
+        if conditions and urgency == "self_care":
+            urgency = "see_doctor_soon"
             key_factors.append(f"Existing medical conditions noted ({', '.join(conditions)})")
 
-        if effective_age is not None and (effective_age <= 2 or effective_age >= 65):
-            if urgency == "self_care":
-                urgency = "see_doctor_soon"
+        if effective_age is not None and (effective_age <= 2 or effective_age >= 65) and urgency == "self_care":
+            urgency = "see_doctor_soon"
             key_factors.append(f"Higher-risk age group ({effective_age} years)")
 
-        if pregnancy_ans == "yes":
-            if urgency == "self_care":
-                urgency = "see_doctor_soon"
+        if str(answers.get("pregnancy", "")).lower() == "yes" and urgency == "self_care":
+            urgency = "see_doctor_soon"
             key_factors.append("Pregnancy reported — clinician review advised")
 
-        if any("painful urination" in s.lower() for s in extracted.symptoms):
-            urgency = "see_doctor_soon"
-            key_factors.append("Urinary symptoms typically need clinician testing")
+        # 3. Hypothesis Scoring (Protocol Bank primary; fallback to ClinicalKnowledgeEngine/LLM if unmatched)
+        if protocols:
+            hypotheses = self.protocol_engine.score_hypotheses(
+                protocols=protocols,
+                raw_text=raw_text,
+                normalized_text=raw_text,
+                extracted=extracted,
+                answers=answers,
+            )
+            possible_explanations = self.protocol_engine.hypotheses_to_explanations(hypotheses)
+            what_to_do: list[str] = []
+            while_waiting: list[str] = []
+            for idx, hyp in enumerate(hypotheses[:2]):
+                for step in hyp.next_steps:
+                    if step not in what_to_do:
+                        what_to_do.append(step)
+                if idx == 0 or (len(possible_explanations) > idx and possible_explanations[idx].likelihood in ("likely", "possible")):
+                    for tip in hyp.while_waiting_tips:
+                        if tip not in while_waiting:
+                            while_waiting.append(tip)
 
-        # Domain-specific follow-up escalation checks
-        joined_answers = " ".join(str(v) for v in answers.values()).lower()
-        escalation_triggers = [
-            ("cannot keep fluids down", "Unable to keep fluids down — dehydration risk"),
-            ("unable to move / bear weight", "Unable to move or bear weight on affected limb"),
-            ("persistent numbness", "Persistent numbness or nerve tingling reported"),
-            ("shooting pain, numbness", "Radiating nerve pain or numbness reported"),
-            ("fever, chills, or back/side pain", "Urinary symptoms with fever or flank pain"),
-            ("sharp waves of flank-to-groin", "Flank-to-groin pain suggesting possible kidney stone"),
-            ("visible blood", "Visible blood reported during follow-up"),
-            ("yellow eyes", "Yellowing of eyes or dark urine requires prompt clinical evaluation"),
-            ("noticeable swelling, pus, or vision change", "Swelling, discharge, or vision changes reported"),
-            ("severe eye pain, blurry vision", "Eye pain or vision change requires prompt exam"),
-            ("sticky or crusty discharge", "Eye discharge warrants clinical evaluation"),
-            ("painful clustered blisters along one side", "One-sided blistering rash warrants timely clinician exam"),
-            ("sudden hot, swollen painful joint", "Acute hot swollen joint requires clinician evaluation"),
-            ("throbbing on one side", "Migraine-like throbbing headache reported"),
-            ("spinning dizziness", "Positional vertigo reported"),
-            ("getting noticeably worse rapidly", "Rapidly worsening symptom trajectory"),
-            ("thick phlegm with chest rattling", "Productive cough with chest rattling or fever"),
-            ("lower right abdomen", "Lower right abdominal pain warrants prompt clinical exam"),
-            ("upper right abdomen", "Upper right abdominal pain warrants clinical evaluation"),
-            ("severe sudden pain, dizziness, or very heavy bleeding", "Severe pelvic pain or heavy bleeding"),
-        ]
-        for marker, factor_label in escalation_triggers:
-            if marker in joined_answers:
-                urgency = "see_doctor_soon"
-                key_factors.append(factor_label)
+            if not what_to_do:
+                what_to_do = [
+                    "Rest, stay hydrated, and monitor your symptoms closely.",
+                    "Consult a qualified healthcare professional if symptoms persist or worsen.",
+                ]
+            if not while_waiting:
+                while_waiting = self.clinical_engine.build_while_waiting_tips(
+                    symptoms=extracted.symptoms,
+                    answers=answers,
+                    body_part=extracted.body_part,
+                )
+            else:
+                pharm_tip = (
+                    "Avoid self-medicating with leftover prescriptions or unverified doses. If your consultation is delayed, ask a licensed local pharmacist or nurse triage line which safe over-the-counter comfort options suit your age, allergies, and medical conditions."
+                )
+                if pharm_tip not in while_waiting:
+                    while_waiting.append(pharm_tip)
+        else:
+            synthesized = self._synthesize_fallback_guidance(extracted, answers, urgency)
+            possible_explanations = synthesized.possible_explanations
+            what_to_do = list(synthesized.what_to_do_next)
+            while_waiting = list(synthesized.while_waiting_guidance) or self.clinical_engine.build_while_waiting_tips(
+                symptoms=extracted.symptoms,
+                answers=answers,
+                body_part=extracted.body_part,
+            )
+            if not what_i_still_dont_know:
+                what_i_still_dont_know = ["Matched protocol guidance is unavailable for this uncommon symptom"]
 
-        kb_recommendation = self.clinical_engine.score_conditions(
-            symptoms=extracted.symptoms,
-            answers=answers,
-            body_part=extracted.body_part,
-        )
-        if kb_recommendation.get("recommended_urgency") == "see_doctor_soon" and urgency == "self_care":
-            urgency = "see_doctor_soon"
-            top_name = kb_recommendation["possible_explanations"][0]["name"]
-            key_factors.append(f"Clinical pattern ({top_name}) warrants prompt doctor evaluation")
+        if urgency == "see_doctor_soon" and not any(
+            w in " ".join(what_to_do).lower() for w in ("doctor", "clinic", "dental", "clinician", "pediatrician", "urgent care")
+        ):
+            what_to_do.insert(0, "Schedule a prompt visit with a doctor or local clinic within 24-48 hours.")
 
         if not key_factors:
             symptom_preview = ", ".join(extracted.symptoms[:3]) or "mild symptoms"
             key_factors.append(f"Mild, short-duration {symptom_preview} with no warning signs")
 
         missing_info: list[str] = []
-        if effective_age is None:
+        if effective_age is None and "age_group" not in answers and "ped_age_months" not in answers:
             missing_info.append("Exact age")
         if duration == "Not specified":
             missing_info.append("Exact symptom duration")
         if not extracted.body_part:
             missing_info.append("Specific body location")
-        if "temperature" in answers and "not measured" in temp_ans:
-            missing_info.append("Measured body temperature")
+
+        for item in what_i_still_dont_know:
+            if item not in missing_info:
+                missing_info.append(item)
 
         if missing_info:
-            confidence = max(0.5, round(confidence - 0.06 * len(missing_info), 2))
-
-        synthesized = self._synthesize_guidance(extracted, answers, urgency)
-        what_to_do = list(synthesized.what_to_do_next)
-        if urgency == "see_doctor_soon" and not any("doctor" in s.lower() or "clinic" in s.lower() or "dental" in s.lower() or "clinician" in s.lower() for s in what_to_do):
-            what_to_do.insert(0, "Schedule a prompt visit with a doctor or local clinic within 24-48 hours.")
-
-        while_waiting = list(synthesized.while_waiting_guidance) or self.clinical_engine.build_while_waiting_tips(
-            symptoms=extracted.symptoms,
-            answers=answers,
-            body_part=extracted.body_part,
-        )
+            confidence = max(0.45, round(confidence - 0.05 * len(missing_info), 2))
 
         seek_urgent_care_if = [
             f"Call {emergency_number} or seek urgent care if you develop chest pain or pressure.",
@@ -317,9 +379,9 @@ class TriageReasoningService:
             follow_up_qa=answers,
             urgency=urgency,
             urgency_label=URGENCY_LABELS[urgency],
-            possible_explanations=synthesized.possible_explanations,
-            general_guidance=what_to_do,
-            while_waiting_guidance=while_waiting,
+            possible_explanations=possible_explanations,
+            general_guidance=what_to_do[:5],
+            while_waiting_guidance=while_waiting[:5],
             seek_urgent_care_if=seek_urgent_care_if,
             disclaimer=MANDATORY_DISCLAIMER,
         )
@@ -330,11 +392,13 @@ class TriageReasoningService:
             urgency=urgency,
             urgency_label=URGENCY_LABELS[urgency],
             confidence=confidence,
-            possible_explanations=synthesized.possible_explanations,
-            what_to_do_next=what_to_do,
-            while_waiting_guidance=while_waiting,
+            possible_explanations=possible_explanations,
+            what_to_do_next=what_to_do[:5],
+            while_waiting_guidance=while_waiting[:5],
             seek_urgent_care_if=seek_urgent_care_if,
-            missing_info=missing_info,
+            missing_info=missing_info[:5],
+            what_i_still_dont_know=what_i_still_dont_know[:5],
+            matched_protocols=[p.display_name for p in protocols],
             key_factors=key_factors,
             red_flag_result=RedFlagResult(
                 is_emergency=False,

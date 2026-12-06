@@ -1,0 +1,115 @@
+complaint: back_pain
+display_name: Back Pain & Sciatica
+priority: 24
+aliases:
+  - back pain
+  - lower back pain
+  - sciatica
+  - kamar dard
+  - peeth dard
+  - पीठ दर्द
+default_urgency: self_care
+
+red_flag_questions:
+  - id: back_red_flags
+    text:
+      en: "Do you have new trouble controlling urine/bowels, numbness in the groin/saddle area, or sudden severe leg weakness?"
+      hi: "क्या आपको पेशाब/मल रोकने में नई दिक्कत, जांघों के बीच सुन्नपन, या अचानक पैर में कमजोरी है?"
+      hinglish: "Kya peshab/potty control mein dikkat, groin mein sunnpan, ya achanak pair mein kamzori hai?"
+    answer_type: choice
+    options:
+      - "No loss of bladder/bowel control or groin numbness"
+      - "Yes — bladder/bowel changes, groin numbness, or sudden leg weakness"
+    separates_causes:
+      - "Cauda Equina Syndrome (Surgical Emergency)"
+      - "Sciatica / Lumbar Nerve Root Compression"
+
+required_questions:
+  - id: back_radiation
+    text:
+      en: "Does the pain stay in your back, or shoot down into your buttock/leg with tingling or numbness?"
+      hi: "क्या दर्द सिर्फ कमर में है या कूल्हे/पैर में झनझनाहट के साथ नीचे जाता है?"
+      hinglish: "Kya dard sirf kamar mein hai ya pair mein jhunjhunahat ke saath neeche jaata hai?"
+    answer_type: choice
+    options:
+      - "Localized ache in lower/mid back only"
+      - "Shooting pain or tingling down one leg"
+    separates_causes:
+      - "Mechanical Lumbar Muscle Strain"
+      - "Sciatica / Lumbar Nerve Root Compression"
+  - id: back_injury
+    text:
+      en: "Did the pain begin after lifting, twisting, or a fall, or do you also have fever/urinary burning?"
+      hi: "क्या यह भारी सामान उठाने/झुकने के बाद शुरू हुआ, या इसके साथ बुखार/पेशाब में जलन भी है?"
+      hinglish: "Kya yeh bhari saaman uthane ke baad shuru hua, ya bukhaar/peshab mein jalan bhi hai?"
+    answer_type: choice
+    options:
+      - "Started after lifting a heavy box"
+      - "Gradual stiffness from posture or sitting"
+      - "Accompanied by fever or painful urination"
+    separates_causes:
+      - "Mechanical Lumbar Muscle Strain"
+      - "Sciatica / Lumbar Nerve Root Compression"
+      - "Kidney / Urinary Back Pain"
+
+possible_causes:
+  - name: "Sciatica / Lumbar Nerve Root Compression"
+    base_score: 0.4
+    rationale: "Lower back pain radiating down one leg with tingling or numbness strongly indicates sciatic nerve root irritation."
+    raise_if:
+      - when: "shooting pain or tingling down one leg"
+        weight: 3.4
+        reason: "Radicular leg pain/paresthesia is classic for sciatica."
+    while_waiting_tips:
+      - "Avoid heavy lifting, deep forward bending, or prolonged sitting; rest comfortably with a pillow under your knees."
+    next_steps:
+      - "See a doctor promptly for neurological/spine evaluation."
+
+  - name: "Mechanical Lumbar Muscle Strain"
+    base_score: 0.7
+    rationale: "Localized back soreness following lifting or awkward posture without leg radiation typically represents muscular strain."
+    raise_if:
+      - when: "localized ache"
+        weight: 2.5
+        reason: "Non-radiating axial back soreness fits muscle strain."
+      - when: "lifting a heavy box"
+        weight: 1.5
+        reason: "Lifting strain commonly triggers paraspinal spasm."
+    while_waiting_tips:
+      - "Apply gentle warmth for tight back muscles, keep lightly mobile with short walks, and avoid heavy lifting."
+    next_steps:
+      - "Consult a doctor if pain lasts more than 1-2 weeks or radiates down a leg."
+
+  - name: "Kidney / Urinary Referred Back Pain"
+    base_score: 0.2
+    rationale: "Back/flank discomfort accompanied by fever or urinary burning points toward renal/urinary evaluation rather than muscle strain."
+    raise_if:
+      - when: "fever or painful urination"
+        weight: 3.2
+        reason: "Urinary or febrile signs redirect back pain workup to kidney/UTI."
+    while_waiting_tips:
+      - "Drink steady amounts of plain water and arrange a clinic urine test."
+    next_steps:
+      - "See a doctor promptly for urinalysis."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Bladder/bowel loss, saddle numbness, or sudden leg weakness requires emergency spine evaluation (cauda equina rule-out)."
+    when_any_matches:
+      - question_id: back_red_flags
+        contains_any:
+          - "yes — bladder/bowel"
+          - "groin numbness"
+          - "sudden leg weakness"
+        exclude_if_contains:
+          - "no loss of bladder"
+  - urgency: see_doctor_soon
+    reason: "Radicular sciatica symptoms or back pain with fever/urinary symptoms warrant prompt medical review."
+    when_any_matches:
+      - question_id: back_radiation
+        contains_any:
+          - "shooting pain"
+      - question_id: back_injury
+        contains_any:
+          - "fever or painful urination"

@@ -1,0 +1,145 @@
+complaint: diarrhea_vomiting
+display_name: Diarrhea, Nausea & Vomiting
+priority: 27
+aliases:
+  - diarrhea
+  - vomiting
+  - nausea
+  - loose motion
+  - loose stools
+  - throwing up
+  - ulti
+  - dast
+  - matli
+  - उल्टी
+  - दस्त
+default_urgency: self_care
+
+red_flag_questions:
+  - id: gi_dehydration_red_flags
+    text:
+      en: "Do you have blood in stool/vomit, extreme dizziness when standing, or no urination for 8+ hours?"
+      hi: "क्या उल्टी/मल में खून है, खड़े होने पर बहुत चक्कर आ रहे हैं, या 8+ घंटे से पेशाब नहीं हुआ?"
+      hinglish: "Kya ulti/potty mein khoon hai, khade hone par bahut chakkar aa rahe hain, ya 8+ ghante se peshab nahi hua?"
+    answer_type: choice
+    options:
+      - "No blood in stool/vomit and able to pass urine"
+      - "Yes — blood in stool/vomit, extreme dizziness, or no urination"
+    separates_causes:
+      - "Severe Dehydration / Dysentery Emergency"
+      - "Acute Viral Gastroenteritis"
+
+required_questions:
+  - id: gi_fluids
+    text:
+      en: "Are you able to keep water or oral rehydration fluids down?"
+      hi: "क्या आप पानी या ORS पचा पा रहे हैं?"
+      hinglish: "Kya aap paani ya ORS pet mein rok paa rahe hain?"
+    answer_type: choice
+    options:
+      - "Yes, drinking fluids comfortably"
+      - "Taking small sips of water slowly"
+      - "No — vomiting everything / cannot keep fluids down"
+    separates_causes:
+      - "Acute Viral Gastroenteritis"
+      - "Severe Dehydration / IV Fluids Needed"
+  - id: gi_fever_food
+    text:
+      en: "Did this start after outside food, or do you have fever/severe cramping?"
+      hi: "क्या यह बाहर का खाना खाने के बाद शुरू हुआ या तेज बुखार भी है?"
+      hinglish: "Kya yeh bahar ka khana khane ke baad shuru hua ya tez bukhaar bhi hai?"
+    answer_type: choice
+    options:
+      - "Started after outside food, mild fever"
+      - "Gradual onset with watery stools, no fever"
+      - "High fever (>101°F) with severe abdominal cramps"
+    separates_causes:
+      - "Food Poisoning (Toxin / Bacterial)"
+      - "Acute Viral Gastroenteritis"
+
+conditional_questions:
+  - id: gi_duration
+    trigger_if:
+      question_id: gi_fluids
+      contains_any:
+        - "small sips"
+        - "vomiting everything"
+    text:
+      en: "How many days have the vomiting or loose stools lasted?"
+      hi: "उल्टी या दस्त कितने दिनों से हैं?"
+      hinglish: "Ulti ya dast kitne dino se chal rahe hain?"
+    answer_type: choice
+    options:
+      - "Less than 24 hours"
+      - "1 to 2 days"
+      - "3 days or more"
+    separates_causes:
+      - "Acute Viral Gastroenteritis"
+      - "Persistent Enteric Infection"
+    inferable_patterns:
+      - "\\b\\d+\\s*(?:hour|hours|day|days)\\b"
+
+possible_causes:
+  - name: "Acute Viral Gastroenteritis"
+    base_score: 0.65
+    rationale: "Sudden watery stools, nausea, and vomiting commonly represent viral gastroenteritis."
+    raise_if:
+      - when: "small sips"
+        weight: 1.5
+        reason: "Fluid tolerance with mild GI upset fits viral gastroenteritis."
+      - when: "watery stools"
+        weight: 2.0
+        reason: "Watery diarrhea without blood points to viral etiology."
+    while_waiting_tips:
+      - "Sip oral rehydration solution (ORS) or clear broth every 10-15 minutes in small spoonfuls."
+      - "Eat bland foods (plain rice, banana, toast) once vomiting eases; avoid milk, fried foods, and caffeine."
+    next_steps:
+      - "Monitor urine color/output closely and rest."
+
+  - name: "Food Poisoning (Food-Borne Illness)"
+    base_score: 0.45
+    rationale: "Nausea, vomiting, and loose motions beginning hours after suspected outside food point toward food-borne illness."
+    raise_if:
+      - when: "outside food"
+        weight: 2.8
+        reason: "Exposure to suspect/outside food strongly favors food poisoning."
+    while_waiting_tips:
+      - "Prioritize ORS sips to replace lost salts and water; rest your stomach before solid meals."
+    next_steps:
+      - "See a doctor if high fever, bloody stools, or symptoms past 48 hours occur."
+
+  - name: "Persistent Enteric Infection / Severe Dehydration"
+    base_score: 0.2
+    rationale: "Inability to keep fluids down or diarrhea lasting 3+ days with high fever requires clinical assessment."
+    raise_if:
+      - when: "cannot keep fluids down"
+        weight: 3.2
+        reason: "Persistent emesis prevents oral rehydration."
+      - when: "3 days or more"
+        weight: 2.0
+        reason: "Prolonged GI loss needs medical review."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Blood in stool/vomit or severe dehydration signs (no urine, extreme dizziness) require emergency care."
+    when_any_matches:
+      - question_id: gi_dehydration_red_flags
+        contains_any:
+          - "yes — blood"
+          - "extreme dizziness"
+          - "no urination"
+        exclude_if_contains:
+          - "no blood in stool"
+  - urgency: see_doctor_soon
+    reason: "Inability to keep fluids down, high fever, or GI symptoms >=3 days require prompt medical evaluation."
+    when_any_matches:
+      - question_id: gi_fluids
+        contains_any:
+          - "cannot keep fluids down"
+      - question_id: gi_fever_food
+        contains_any:
+          - "high fever"
+      - question_id: gi_duration
+        contains_any:
+          - "3 days or more"

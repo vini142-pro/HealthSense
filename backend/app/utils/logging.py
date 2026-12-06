@@ -16,6 +16,17 @@ SENSITIVE_KEYS = {
     "transcript",
     "comment",
     "message_text",
+    "password",
+    "password_hash",
+    "otp",
+    "otp_code",
+    "blood_group",
+    "allergies",
+    "chronic_conditions",
+    "current_medicines",
+    "past_surgeries",
+    "emergency_notes",
+    "medical_profile",
 }
 
 

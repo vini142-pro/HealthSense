@@ -1,0 +1,197 @@
+complaint: abdominal_pain
+display_name: Abdominal / Stomach Pain & Acidity
+priority: 28
+aliases:
+  - abdominal pain
+  - stomach pain
+  - stomach ache
+  - tummy ache
+  - acidity
+  - heartburn
+  - acid reflux
+  - bloating
+  - indigestion
+  - pet dard
+  - pait dard
+  - pet mein dard
+  - seene mein jalan
+  - khatti dakar
+  - pet phoolna
+  - पेट दर्द
+default_urgency: self_care
+
+red_flag_questions:
+  - id: abd_red_flags
+    text:
+      en: "Do you have blood in vomit/stool, black tarry stools, fainting, or a hard rigid belly?"
+      hi: "क्या आपको उल्टी या मल में खून, चक्कर आकर बेहोशी, या पेट में सख्त अकड़न है?"
+      hinglish: "Kya ulti ya potty mein khoon, behoshi, ya pet bahut sakht (rigid) lag raha hai?"
+    answer_type: choice
+    options:
+      - "No blood in stool/vomit, fainting, or rigid belly"
+      - "Yes — blood in stool/vomit, fainting, or rigid belly"
+    separates_causes:
+      - "Acute GI Bleeding / Peritonitis Warning"
+      - "Acute Gastroenteritis"
+
+required_questions:
+  - id: abd_location
+    text:
+      en: "Where in your abdomen is the pain or burning most noticeable?"
+      hi: "पेट के किस हिस्से में दर्द या जलन सबसे अधिक है?"
+      hinglish: "Pet ke kis hisse mein dard ya jalan zyada mehsoos ho rahi hai?"
+    answer_type: choice
+    options:
+      - "Upper stomach burning behind breastbone after meals"
+      - "Upper right abdomen (especially after fatty meals)"
+      - "Lower right abdomen"
+      - "All over / crampy discomfort"
+    separates_causes:
+      - "Acid Reflux (GERD) / Gastritis"
+      - "Gallstones / Biliary Colic"
+      - "Appendicitis (Urgent Evaluation Needed)"
+      - "Acute Gastroenteritis"
+  - id: abd_associated
+    text:
+      en: "Which other symptoms are present?"
+      hi: "इसके साथ कौन से अन्य लक्षण हैं?"
+      hinglish: "Iske saath aur kaun se lakshan hain?"
+    answer_type: choice
+    options:
+      - "Sour reflux or bloating without vomiting"
+      - "Nausea and loss of appetite"
+      - "Watery loose stools or vomiting"
+      - "Hard infrequent stools"
+    separates_causes:
+      - "Acid Reflux (GERD) / Gastritis"
+      - "Appendicitis (Urgent Evaluation Needed)"
+      - "Acute Gastroenteritis"
+      - "Constipation"
+
+conditional_questions:
+  - id: abd_fever
+    trigger_if:
+      question_id: abd_location
+      contains_any:
+        - "lower right"
+        - "upper right"
+        - "all over"
+    text:
+      en: "Do you also have a fever or chills?"
+      hi: "क्या आपको इसके साथ बुखार या ठंड भी लग रही है?"
+      hinglish: "Kya aapko iske saath bukhaar ya thand bhi lag rahi hai?"
+    answer_type: yes_no
+    options:
+      - "Yes"
+      - "No"
+      - "Not sure"
+    separates_causes:
+      - "Appendicitis (Urgent Evaluation Needed)"
+      - "Gallstones / Biliary Colic"
+      - "Acid Reflux (GERD) / Gastritis"
+
+possible_causes:
+  - name: "Appendicitis (Urgent Evaluation Needed)"
+    base_score: 0.2
+    rationale: "Pain localizing to the lower right abdomen with nausea, appetite loss, or fever requires urgent medical evaluation to rule out appendicitis."
+    raise_if:
+      - when: "lower right abdomen"
+        weight: 3.5
+        reason: "Lower right quadrant localization strongly elevates appendicitis risk."
+      - when: "nausea and loss of appetite"
+        weight: 1.5
+        reason: "Anorexia and nausea commonly accompany early appendicitis."
+      - when: "yes"
+        question_id: abd_fever
+        weight: 1.4
+        reason: "Fever alongside right-lower abdominal pain supports inflammatory cause."
+    lower_if:
+      - when: "upper stomach burning"
+        weight: 2.0
+        reason: "Epigastric meal-related burning points away from appendicitis."
+    while_waiting_tips:
+      - "Avoid eating solid meals or taking laxatives until a clinician examines your abdomen."
+      - "Rest calmly and seek same-day urgent care evaluation."
+    next_steps:
+      - "Seek same-day urgent care or emergency evaluation for abdominal examination."
+
+  - name: "Acid Reflux (GERD) / Gastritis"
+    base_score: 0.6
+    rationale: "Upper stomach burning, sour belching, or bloating after spicy/heavy meals commonly indicates GERD or gastric lining irritation."
+    raise_if:
+      - when: "upper stomach burning"
+        weight: 3.0
+        reason: "Epigastric/retrosternal burning after meals directly fits GERD/gastritis."
+      - when: "sour reflux"
+        weight: 2.0
+        reason: "Acid regurgitation strongly favors reflux."
+      - when: "seene mein jalan"
+        weight: 2.2
+        reason: "Reported retrosternal burning indicates reflux."
+    while_waiting_tips:
+      - "Eat small bland meals (oats, plain rice, toast) and sip plain room-temperature water."
+      - "Stay upright for 2-3 hours after eating and avoid spicy, oily, acidic foods and coffee."
+    next_steps:
+      - "Consult a doctor if heartburn occurs repeatedly over 2 weeks or wakes you at night."
+
+  - name: "Gallstones / Biliary Colic"
+    base_score: 0.2
+    rationale: "Upper right abdominal pain following fatty meals can reflect gallbladder or biliary tract irritation."
+    raise_if:
+      - when: "upper right abdomen"
+        weight: 3.2
+        reason: "Right upper quadrant pain after fatty meals points toward biliary colic."
+    while_waiting_tips:
+      - "Strictly avoid fatty, fried, or creamy foods and sip only plain water until evaluated."
+    next_steps:
+      - "Schedule a prompt doctor visit for abdominal ultrasound evaluation."
+
+  - name: "Acute Gastroenteritis"
+    base_score: 0.5
+    rationale: "Diffuse abdominal cramps with nausea, vomiting, or loose stools frequently result from viral stomach upset or food irritation."
+    raise_if:
+      - when: "watery loose stools"
+        weight: 2.4
+        reason: "Diarrhea/vomiting points toward gastroenteritis."
+      - when: "all over / crampy"
+        weight: 1.5
+        reason: "Diffuse cramping fits generalized bowel irritation."
+    while_waiting_tips:
+      - "Take small frequent sips of oral rehydration solution (ORS) or clear broth every 10-15 minutes."
+      - "Stick to bland foods once vomiting stops; avoid dairy, caffeine, and oily meals."
+    next_steps:
+      - "Monitor hydration and seek care if unable to keep fluids down for 24 hours."
+
+  - name: "Constipation"
+    base_score: 0.3
+    rationale: "Crampy abdominal discomfort with hard infrequent stools commonly reflects slowed bowel transit."
+    raise_if:
+      - when: "hard infrequent stools"
+        weight: 2.8
+        reason: "Hard infrequent stools directly match constipation."
+    while_waiting_tips:
+      - "Drink warm water regularly, add fiber-rich fruits/vegetables, and take a gentle walk."
+    next_steps:
+      - "See a doctor if constipation lasts over a week or is accompanied by vomiting."
+
+urgency_rules:
+  - urgency: urgent_care_now
+    red_flag_override: true
+    reason: "Blood in stool/vomit, fainting, or rigid abdomen requires immediate emergency evaluation."
+    when_any_matches:
+      - question_id: abd_red_flags
+        contains_any:
+          - "yes — blood"
+          - "rigid belly"
+        exclude_if_contains:
+          - "no blood"
+  - urgency: see_doctor_soon
+    reason: "Lower-right or upper-right abdominal pain or fever with abdominal pain requires prompt clinical exam."
+    when_any_matches:
+      - question_id: abd_location
+        contains_any:
+          - "lower right"
+          - "upper right"
+      - question_id: abd_fever
+        contains_any:
+          - "yes"

@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.database import Base, get_db
 from app.main import app
+from app.routers.emergency import reset_emergency_cooldowns
+from app.services.voice_conversation import reset_voice_conversations
 from app.utils.rate_limit import get_rate_limiter
 
 
@@ -33,6 +35,8 @@ def client(test_db: sessionmaker[Session], tmp_path: Path, monkeypatch) -> Gener
     from app.config import get_settings
 
     get_rate_limiter().reset()
+    reset_emergency_cooldowns()
+    reset_voice_conversations()
     settings = get_settings()
     monkeypatch.setattr(settings, "chroma_persist_dir", str(tmp_path / "chroma_test"))
 

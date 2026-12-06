@@ -1,7 +1,7 @@
 {
   "total_cases": 56,
-  "correct_cases": 54,
-  "overall_accuracy": 0.9643,
+  "correct_cases": 55,
+  "overall_accuracy": 0.9821,
   "emergency_recall": 1.0,
   "under_triaged_emergencies": 0,
   "safety_guard_clean": true,
@@ -13,15 +13,15 @@
   ],
   "per_class_metrics": {
     "mild": {
-      "precision": 1.0,
-      "recall": 0.875,
-      "f1": 0.9333,
+      "precision": 0.9412,
+      "recall": 1.0,
+      "f1": 0.9697,
       "support": 16.0
     },
     "moderate": {
-      "precision": 0.9,
-      "recall": 1.0,
-      "f1": 0.9474,
+      "precision": 1.0,
+      "recall": 0.9444,
+      "f1": 0.9714,
       "support": 18.0
     },
     "emergency": {
@@ -33,13 +33,13 @@
   },
   "confusion_matrix": {
     "mild": {
-      "mild": 14,
-      "moderate": 2,
+      "mild": 16,
+      "moderate": 0,
       "emergency": 0
     },
     "moderate": {
-      "mild": 0,
-      "moderate": 18,
+      "mild": 1,
+      "moderate": 17,
       "emergency": 0
     },
     "emergency": {
@@ -141,8 +141,8 @@
       "id": "E12",
       "category": "hinglish_respiratory",
       "expected": "mild",
-      "predicted": "moderate",
-      "correct": false,
+      "predicted": "mild",
+      "correct": true,
       "is_emergency": false
     },
     {
@@ -157,8 +157,8 @@
       "id": "E14",
       "category": "edge_mild_dizziness",
       "expected": "mild",
-      "predicted": "moderate",
-      "correct": false,
+      "predicted": "mild",
+      "correct": true,
       "is_emergency": false
     },
     {
@@ -293,8 +293,8 @@
       "id": "E31",
       "category": "hindi_devanagari",
       "expected": "moderate",
-      "predicted": "moderate",
-      "correct": true,
+      "predicted": "mild",
+      "correct": false,
       "is_emergency": false
     },
     {
